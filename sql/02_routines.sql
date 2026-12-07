@@ -73,14 +73,16 @@ BEGIN
             SET MESSAGE_TEXT = 'Reservation room does not exist.';
     END IF;
 
+    -- Not: Tetikleyici, kendisini çalıştıran tabloyu (reservations) FOR UPDATE ile
+    -- okuyamaz (MySQL hata 1442). Eşzamanlılık, yukarıdaki oda satırı kilidiyle
+    -- sağlanır: aynı oda için ikinci işlem, ilki bitene kadar bu noktada bekler.
     SELECT reservation_id INTO v_overlap_reservation_id
     FROM reservations
     WHERE room_id = NEW.room_id
       AND status <> 'cancelled'
       AND check_in_date < NEW.check_out_date
       AND check_out_date > NEW.check_in_date
-    LIMIT 1
-    FOR UPDATE;
+    LIMIT 1;
 
     IF v_overlap_reservation_id IS NOT NULL THEN
         SIGNAL SQLSTATE '45000'
@@ -131,6 +133,7 @@ BEGIN
                 SET MESSAGE_TEXT = 'Reservation room does not exist.';
         END IF;
 
+        -- Oda satırı kilidi eşzamanlı çakışmaları engeller (bkz. INSERT tetikleyicisi).
         SELECT reservation_id INTO v_overlap_reservation_id
         FROM reservations
         WHERE room_id = NEW.room_id
@@ -138,8 +141,7 @@ BEGIN
           AND status <> 'cancelled'
           AND check_in_date < NEW.check_out_date
           AND check_out_date > NEW.check_in_date
-        LIMIT 1
-        FOR UPDATE;
+        LIMIT 1;
 
         IF v_overlap_reservation_id IS NOT NULL THEN
             SIGNAL SQLSTATE '45000'
@@ -247,6 +249,44 @@ BEGIN
             'old_status', OLD.payment_status,
             'new_status', NEW.payment_status,
             'amount', NEW.amount
+        )
+    );
+END//
+
+CREATE TRIGGER trg_reservations_after_delete
+AFTER DELETE ON reservations
+FOR EACH ROW
+BEGIN
+    INSERT INTO operation_logs (
+        entity_name, entity_id, action_name, details
+    ) VALUES (
+        'reservations',
+        OLD.reservation_id,
+        'deleted',
+        JSON_OBJECT(
+            'room_id', OLD.room_id,
+            'guest_id', OLD.guest_id,
+            'check_in_date', OLD.check_in_date,
+            'check_out_date', OLD.check_out_date,
+            'status', OLD.status
+        )
+    );
+END//
+
+CREATE TRIGGER trg_payments_after_delete
+AFTER DELETE ON payments
+FOR EACH ROW
+BEGIN
+    INSERT INTO operation_logs (
+        entity_name, entity_id, action_name, details
+    ) VALUES (
+        'payments',
+        OLD.payment_id,
+        'deleted',
+        JSON_OBJECT(
+            'stay_id', OLD.stay_id,
+            'amount', OLD.amount,
+            'status', OLD.payment_status
         )
     );
 END//

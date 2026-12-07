@@ -1,4 +1,8 @@
-CREATE DATABASE IF NOT EXISTS hotel_management
+-- Betikler sırayla tekrar çalıştırılabilsin diye veritabanı sıfırdan kurulur.
+-- DİKKAT: Mevcut hotel_management veritabanındaki tüm veriyi siler.
+DROP DATABASE IF EXISTS hotel_management;
+
+CREATE DATABASE hotel_management
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_0900_ai_ci;
 
@@ -9,10 +13,12 @@ CREATE TABLE IF NOT EXISTS room_types (
     type_name VARCHAR(80) NOT NULL,
     description VARCHAR(500) NULL,
     capacity TINYINT UNSIGNED NOT NULL,
+    base_price DECIMAL(12, 2) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (room_type_id),
     UNIQUE KEY uq_room_types_type_name (type_name),
-    CONSTRAINT chk_room_types_capacity CHECK (capacity > 0)
+    CONSTRAINT chk_room_types_capacity CHECK (capacity > 0),
+    CONSTRAINT chk_room_types_base_price CHECK (base_price >= 0)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS rooms (
@@ -53,11 +59,14 @@ CREATE TABLE IF NOT EXISTS guests (
     guest_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     first_name VARCHAR(100) NOT NULL,
     last_name VARCHAR(100) NOT NULL,
+    identity_number VARCHAR(20) NULL,
     email VARCHAR(254) NOT NULL,
     phone VARCHAR(32) NULL,
+    date_of_birth DATE NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (guest_id),
-    UNIQUE KEY uq_guests_email (email)
+    UNIQUE KEY uq_guests_email (email),
+    UNIQUE KEY uq_guests_identity_number (identity_number)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS users (

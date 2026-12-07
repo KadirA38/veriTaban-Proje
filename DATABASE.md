@@ -12,15 +12,19 @@ işlem anında saklanır.
 - `sql/01_schema.sql`: 13 ilişkisel tablo, anahtarlar, kısıtlar ve indeksler.
 - `sql/02_routines.sql`: rezervasyon/sezon fiyatı kontrolleri, işlem logları,
   check-in/check-out tetikleyicileri; üç saklı yordam ve iki görünüm.
-- `sql/03_seed.sql`: 20 oda, 50 misafir, 200 çakışmayan geçmiş rezervasyon,
-  konaklama, ödeme ve örnek hizmet/personel kayıtları.
+- `sql/03_seed.sql`: 5 oda tipi, 20 oda, sezon fiyatları (normal, yaz, yılbaşı),
+  50 misafir, 6 ek hizmet, 5 personel, 4 demo kullanıcı, son 10 aya yayılmış 200
+  geçmiş rezervasyon (konaklama, ek hizmet, ödeme ve temizlik kayıtlarıyla) ve
+  bugüne göre üretilen 10 demo rezervasyonu (bugünün giriş/çıkışları, otelde kalan
+  misafirler, onay bekleyen, iptal edilmiş ve ileri tarihli kayıtlar).
 - `sql/04_index_benchmark.sql`: rezervasyon tarih araması için indeksli ve
   indekssiz `EXPLAIN ANALYZE` karşılaştırması.
 
 ## Kurulum
 
 MySQL 8.0 sunucusunda, dosyaları sırasıyla bir MySQL istemcisiyle çalıştırın.
-`03_seed.sql` bir kez, boş ve yeni oluşturulmuş şemada çalıştırılmalıdır:
+`01_schema.sql` veritabanını önce silip (`DROP DATABASE IF EXISTS`) yeniden
+oluşturur; bu yüzden üç dosya her zaman bu sırayla birlikte çalıştırılmalıdır:
 
 ```powershell
 mysql -u root -p < sql\01_schema.sql
@@ -58,8 +62,10 @@ SQLite bellek veritabanıyla Flask sağlık uç noktası testi:
 ## Veritabanı kuralları ve API'den kullanım
 
 - Çakışan oda rezervasyonu, hem `INSERT` hem `UPDATE` öncesinde veritabanında
-  reddedilir. Oda satırı kilitlenir ve mevcut rezervasyonlar kilitlemeli okuma ile
-  denetlenir; eşzamanlı denemelerde çakışan kayıt kabul edilmez. İptal edilmiş
+  reddedilir. Oda satırı kilitlenir ve mevcut rezervasyonlar
+  denetlenir; eşzamanlı denemelerde çakışan kayıt kabul edilmez. (Tetikleyici,
+  kendisini çalıştıran `reservations` tablosunu `FOR UPDATE` ile okuyamadığı için
+  — MySQL hata 1442 — eşzamanlılık oda satırı kilidiyle sağlanır.) İptal edilmiş
   rezervasyonlar çakışma hesabına dahil edilmez.
 - Sezon fiyatı tarihleri `[valid_from, valid_to)` aralığıdır; bir oda tipi için
   sezon aralıklarının çakışması tetikleyicide engellenir. Her gece için fiyat
@@ -71,7 +77,8 @@ SQLite bellek veritabanıyla Flask sağlık uç noktası testi:
   `cleaning` yapar ve temizlik kaydı açar.
 - Temizlik kaydı `completed` yapıldığında tetikleyici tamamlanma zamanını kaydeder
   ve oda `cleaning` durumundaysa yeniden `available` durumuna alır.
-- Rezervasyon ve ödeme ekleme/değişiklikleri `operation_logs` tablosuna yazılır.
+- Rezervasyon ve ödeme ekleme/değişiklik/silme işlemleri `operation_logs`
+  tablosuna yazılır.
 - Boş oda aramak için `CALL sp_find_available_rooms('2026-11-01', '2026-11-03', NULL);`
 - Konaklama toplamı almak için `CALL sp_calculate_stay_total(1, @total); SELECT @total;`
 - Aylık rapor almak için `CALL sp_monthly_report(2026, 10);`
@@ -85,6 +92,17 @@ SQLite bellek veritabanıyla Flask sağlık uç noktası testi:
 ödeme sağlayıcısının yanıtı alınmadan bu prosedür çağrılmamalıdır. Check-in işlemi
 uygulamanın yetkilendirilmiş resepsiyon akışından rezervasyon durumunun
 `checked_in` yapılmasıyla gerçekleştirilir.
+
+## Demo kullanıcıları
+
+| E-posta | Şifre | Rol |
+|---|---|---|
+| admin@otel.com | Admin123! | admin (yönetici) |
+| resepsiyon@otel.com | Resepsiyon123! | receptionist (resepsiyon) |
+| misafir01@example.com | Misafir123! | guest (misafir) |
+| misafir02@example.com | Misafir123! | guest (misafir) |
+
+Şifreler `users.password_hash` alanında werkzeug (scrypt) hash'i olarak tutulur.
 
 ## Tablo ilişkileri
 
