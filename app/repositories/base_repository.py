@@ -1,6 +1,21 @@
+from datetime import date, datetime
+from decimal import Decimal
+
 from sqlalchemy import select, text
 
 from app.extensions import db
+
+
+def to_json_row(row):
+    """Ham SQL satırındaki tarih ve DECIMAL değerlerini JSON'a uygun hale getirir."""
+    data = {}
+    for key, value in dict(row).items():
+        if isinstance(value, (date, datetime)):
+            value = value.isoformat()
+        elif isinstance(value, Decimal):
+            value = float(value)
+        data[key] = value
+    return data
 
 
 class BaseRepository:
@@ -42,7 +57,7 @@ class BaseRepository:
         placeholders = ", ".join(f":{key}" for key in params)
         result = self.session.execute(text(f"CALL {name}({placeholders})"), params)
         try:
-            return [dict(row) for row in result.mappings().all()]
+            return [to_json_row(row) for row in result.mappings().all()]
         finally:
             result.close()
 
@@ -53,4 +68,18 @@ class BaseRepository:
         if order_by:
             sql += f" ORDER BY {order_by}"
         result = self.session.execute(text(sql), params or {})
-        return [dict(row) for row in result.mappings().all()]
+        return [to_json_row(row) for row in result.mappings().all()]
+
+    def call_procedure_with_output(self, name, params):
+        """Son parametresi OUT olan prosedürü çağırır ve OUT değerini döner.
+
+        MySQL'de OUT parametresi bir oturum değişkenine (@degisken) yazılır;
+        aynı bağlantıda SELECT ile okunur.
+        """
+        variable = f"@{name}_out"
+        placeholders = ", ".join(f":{key}" for key in params)
+        separator = ", " if placeholders else ""
+        self.session.execute(
+            text(f"CALL {name}({placeholders}{separator}{variable})"), params
+        )
+        return self.session.execute(text(f"SELECT {variable}")).scalar()
