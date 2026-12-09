@@ -10,7 +10,7 @@ Katmanlar:
 from flask import Flask
 
 from config import Config
-from app.extensions import db
+from app.extensions import db, jwt
 
 
 def create_app(test_config=None):
@@ -25,8 +25,11 @@ def create_app(test_config=None):
         )
     if not app.config.get("SECRET_KEY"):
         raise RuntimeError("Set SECRET_KEY in .env before starting the application.")
+    if not app.config.get("JWT_SECRET_KEY"):
+        app.config["JWT_SECRET_KEY"] = app.config["SECRET_KEY"]
 
     db.init_app(app)
+    jwt.init_app(app)
 
     # Entity sınıflarının SQLAlchemy'ye kaydolması için içe aktarılır.
     from app import entities  # noqa: F401
@@ -34,6 +37,10 @@ def create_app(test_config=None):
     from app.utils.errors import register_error_handlers
 
     register_error_handlers(app)
+
+    from app.utils.security import register_jwt_handlers
+
+    register_jwt_handlers(jwt)
 
     from app.controllers import register_blueprints
 
