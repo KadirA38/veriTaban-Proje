@@ -1,12 +1,15 @@
-from flask import Blueprint
+from flask import Blueprint, request
 
+from app.entities.reservation import RESERVATION_STATUSES
 from app.services.reservation_service import ReservationService
 from app.utils.errors import ApiError
 from app.utils.security import current_user, roles_required
 from app.utils.validators import (
     get_json_body,
+    optional_date,
     optional_id,
     optional_text,
+    require_choice,
     require_date_range,
     require_email,
     require_id,
@@ -66,3 +69,56 @@ def create_reservation():
         created_by_user_id=user.user_id,
     )
     return reservation.to_dict(), 201
+
+
+def _optional_status(args):
+    if args.get("status") is None:
+        return None
+    return require_choice(args, "status", RESERVATION_STATUSES)
+
+
+@reservation_bp.get("")
+@roles_required("receptionist", "admin")
+def list_reservations():
+    """Personel için filtreli liste: ?status=&guest_id=&date_from=&date_to="""
+    args = request.args
+    reservations = ReservationService().search(
+        guest_id=optional_id(args, "guest_id"),
+        status=_optional_status(args),
+        date_from=optional_date(args, "date_from"),
+        date_to=optional_date(args, "date_to"),
+    )
+    return {"reservations": reservations}, 200
+
+
+@reservation_bp.get("/my")
+@roles_required("guest")
+def my_reservations():
+    """Misafirin kendi rezervasyonları. ?status=completed geçmiş konaklamaları verir
+    (konaklama tutarı, alınan ek hizmetler ve ödemelerle birlikte)."""
+    user = current_user()
+    if user.guest_id is None:
+        raise ApiError("This account is not linked to a guest record.", 403)
+    reservations = ReservationService().list_for_guest(
+        user.guest_id, status=_optional_status(request.args)
+    )
+    return {"reservations": reservations}, 200
+
+
+@reservation_bp.get("/<int:reservation_id>")
+@roles_required("guest", "receptionist", "admin")
+def get_reservation(reservation_id):
+    return ReservationService().get_for_user(reservation_id, current_user()), 200
+
+
+@reservation_bp.post("/<int:reservation_id>/cancel")
+@roles_required("guest", "receptionist", "admin")
+def cancel_reservation(reservation_id):
+    """Beklemede veya onaylı rezervasyonu iptal eder. Misafir yalnızca kendisininkini."""
+    return ReservationService().cancel(reservation_id, current_user()), 200
+
+
+@reservation_bp.post("/<int:reservation_id>/confirm")
+@roles_required("receptionist", "admin")
+def confirm_reservation(reservation_id):
+    return ReservationService().confirm(reservation_id), 200
