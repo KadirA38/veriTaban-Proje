@@ -82,7 +82,9 @@ class CreateReservationTests(ApiTestCase):
     def test_creates_guest_and_pending_reservation(self):
         with patch(FIND_AVAILABLE, return_value=[AVAILABLE_ROOM]):
             response = self.client.post(
-                "/api/reservations", json=self.reservation_payload()
+                "/api/reservations",
+                json=self.reservation_payload(),
+                headers=self.reception_headers,
             )
 
         self.assertEqual(response.status_code, 201)
@@ -94,13 +96,16 @@ class CreateReservationTests(ApiTestCase):
             self.assertEqual(guest.email, "ada@example.com")
             reservation = db.session.get(Reservation, body["reservation_id"])
             self.assertEqual(reservation.special_requests, "Quiet room")
+            self.assertEqual(reservation.created_by_user_id, 2)
 
     def test_reuses_existing_guest_by_email(self):
         payload = self.reservation_payload(
             guest={"first_name": "Ayşe", "last_name": "Polat", "email": "ayse@example.com"}
         )
         with patch(FIND_AVAILABLE, return_value=[AVAILABLE_ROOM]):
-            response = self.client.post("/api/reservations", json=payload)
+            response = self.client.post(
+                "/api/reservations", json=payload, headers=self.reception_headers
+            )
 
         self.assertEqual(response.status_code, 201)
         self.assertEqual(response.get_json()["guest_id"], 1)
@@ -108,7 +113,9 @@ class CreateReservationTests(ApiTestCase):
     def test_rejects_unavailable_room_without_side_effects(self):
         with patch(FIND_AVAILABLE, return_value=[]):
             response = self.client.post(
-                "/api/reservations", json=self.reservation_payload()
+                "/api/reservations",
+                json=self.reservation_payload(),
+                headers=self.reception_headers,
             )
 
         self.assertEqual(response.status_code, 409)
@@ -118,18 +125,49 @@ class CreateReservationTests(ApiTestCase):
 
     def test_rejects_unknown_room(self):
         response = self.client.post(
-            "/api/reservations", json=self.reservation_payload(room_id=999)
+            "/api/reservations",
+            json=self.reservation_payload(room_id=999),
+            headers=self.reception_headers,
         )
         self.assertEqual(response.status_code, 404)
 
     def test_rejects_both_guest_id_and_guest(self):
         response = self.client.post(
-            "/api/reservations", json=self.reservation_payload(guest_id=1)
+            "/api/reservations",
+            json=self.reservation_payload(guest_id=1),
+            headers=self.reception_headers,
         )
         self.assertEqual(response.status_code, 400)
 
     def test_requires_json_body(self):
-        response = self.client.post("/api/reservations", data="not json")
+        response = self.client.post(
+            "/api/reservations", data="not json", headers=self.reception_headers
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_requires_authentication(self):
+        response = self.client.post("/api/reservations", json=self.reservation_payload())
+        self.assertEqual(response.status_code, 401)
+
+    def test_guest_books_for_own_guest_record(self):
+        payload = self.reservation_payload()
+        del payload["guest"]
+        with patch(FIND_AVAILABLE, return_value=[AVAILABLE_ROOM]):
+            response = self.client.post(
+                "/api/reservations", json=payload, headers=self.guest_headers
+            )
+
+        self.assertEqual(response.status_code, 201)
+        body = response.get_json()
+        self.assertEqual(body["guest_id"], 1)
+        self.assertEqual(body["created_by_user_id"], 3)
+
+    def test_guest_cannot_book_for_someone_else(self):
+        payload = self.reservation_payload(guest_id=2)
+        del payload["guest"]
+        response = self.client.post(
+            "/api/reservations", json=payload, headers=self.guest_headers
+        )
         self.assertEqual(response.status_code, 400)
 
 
