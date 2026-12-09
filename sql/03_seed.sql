@@ -1,5 +1,8 @@
 USE hotel_management;
 
+-- Türkçe karakterlerin hangi istemciyle yüklenirse yüklensin doğru kaydedilmesi için.
+SET NAMES utf8mb4;
+
 -- =====================================================================
 -- Örnek veri
 --   * 5 oda tipi, 20 oda, sezona göre değişen gecelik fiyatlar
