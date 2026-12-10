@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Giriş yap{% endblock %}
+
+{% block content %}
+<div class="auth-layout">
+  <section class="panel narrow">
+    <h1>Giriş yap</h1>
+    <p class="muted">Rezervasyonlarınızı görmek ve yeni rezervasyon yapmak için giriş yapın.</p>
+
+    <form id="login-form" novalidate>
+      <div id="login-error" class="form-error" role="alert" hidden></div>
+      <div class="field">
+        <label for="email">E-posta</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Şifre</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="actions">
+        <button class="button" type="submit">Giriş yap</button>
+        <a href="/kayit">Hesabınız yok mu? Kayıt olun</a>
+      </div>
+    </form>
+  </section>
+
+  {# Ders projesi teslimi ve demo videosu için hazır hesaplar (sql/03_seed.sql). #}
+  <aside class="demo-accounts" aria-labelledby="demo-title">
+    <h2 id="demo-title">Deneme hesapları</h2>
+    <p class="muted">Seed verisiyle gelen hesaplar. Tıklayınca form dolar.</p>
+    <ul>
+      <li><button type="button" class="demo-fill" data-email="misafir01@example.com" data-password="Misafir123!">Misafir</button> misafir01@example.com</li>
+      <li><button type="button" class="demo-fill" data-email="resepsiyon@otel.com" data-password="Resepsiyon123!">Resepsiyon</button> resepsiyon@otel.com</li>
+      <li><button type="button" class="demo-fill" data-email="admin@otel.com" data-password="Admin123!">Yönetici</button> admin@otel.com</li>
+    </ul>
+  </aside>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/auth.js') }}"></script>
+{% endblock %}
