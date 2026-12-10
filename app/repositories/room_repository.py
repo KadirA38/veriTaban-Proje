@@ -1,3 +1,5 @@
+from sqlalchemy import select
+
 from app.entities import Room, RoomType, SeasonalPrice
 from app.repositories.base_repository import BaseRepository
 
@@ -23,3 +25,12 @@ class RoomRepository(BaseRepository):
 
 class SeasonalPriceRepository(BaseRepository):
     model = SeasonalPrice
+
+    def overlapping(self, start_date, end_date):
+        """[start_date, end_date) aralığıyla kesişen tüm sezon fiyatları."""
+        return self.session.scalars(
+            select(SeasonalPrice).where(
+                SeasonalPrice.valid_from < end_date,
+                SeasonalPrice.valid_to > start_date,
+            )
+        ).all()

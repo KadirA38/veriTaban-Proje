@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Oda ara{% endblock %}
+
+{% block hero %}
+<section class="search-hero" aria-labelledby="search-title">
+  <div class="search-hero-inner">
+    <h1 id="search-title">Hangi tarihlerde kalacaksınız?</h1>
+    <form id="search-form" class="search-bar" novalidate>
+      <div class="field">
+        <label for="check_in_date">Giriş</label>
+        <input id="check_in_date" name="check_in_date" type="date" required>
+      </div>
+      <div class="field">
+        <label for="check_out_date">Çıkış</label>
+        <input id="check_out_date" name="check_out_date" type="date" required>
+      </div>
+      <div class="field">
+        <label for="room_type_id">Oda tipi</label>
+        <select id="room_type_id" name="room_type_id">
+          <option value="">Tüm oda tipleri</option>
+        </select>
+      </div>
+      <button class="button" type="submit">Boş odaları göster</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<div id="search-error" class="form-error" role="alert" hidden></div>
+
+<section aria-labelledby="results-title">
+  <div class="result-summary">
+    <h2 id="results-title">Boş odalar</h2>
+    <span id="result-count" class="muted" aria-live="polite"></span>
+  </div>
+  <ul id="results" class="list" aria-busy="true"></ul>
+  <p id="results-empty" class="empty" hidden>
+    Bu tarihlerde uygun oda yok. Farklı tarihler veya başka bir oda tipi deneyin.
+  </p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/search.js') }}"></script>
+{% endblock %}

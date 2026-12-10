@@ -7,14 +7,19 @@ from app.utils.validators import parse_positive_int, require_date_range
 
 room_bp = Blueprint("rooms", __name__, url_prefix="/api/rooms")
 
+MAX_SEARCH_NIGHTS = 60
+
 
 @room_bp.get("/availability")
 def room_availability():
     """Tarih aralığı ve (isteğe bağlı) oda tipine göre boş odalar.
 
-    sp_find_available_rooms stored procedure'ü üzerinden çalışır.
+    sp_find_available_rooms stored procedure'ü üzerinden çalışır; her odaya
+    gece sayısı (nights) ve sezon fiyatlarına göre toplam tutar (total_price) eklenir.
     """
     check_in_date, check_out_date = require_date_range(request.args)
+    if (check_out_date - check_in_date).days > MAX_SEARCH_NIGHTS:
+        raise ApiError(f"A search can cover at most {MAX_SEARCH_NIGHTS} nights.")
 
     room_type_value = request.args.get("room_type_id")
     room_type_id = None

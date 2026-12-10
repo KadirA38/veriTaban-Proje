@@ -1,9 +1,10 @@
 import unittest
+from datetime import date
 from unittest.mock import patch
 
 from helpers import ApiTestCase
 
-from app.entities import Guest, Reservation
+from app.entities import Guest, Reservation, SeasonalPrice
 from app.extensions import db
 
 
@@ -38,10 +39,71 @@ class RoomAvailabilityTests(ApiTestCase):
             {
                 "check_in_date": "2026-11-10",
                 "check_out_date": "2026-11-12",
-                "rooms": [AVAILABLE_ROOM],
+                "rooms": [{**AVAILABLE_ROOM, "nights": 2, "total_price": None}],
             },
         )
         self.assertEqual(find_available.call_args.args[2], 1)
+
+    def test_total_price_uses_each_nights_season(self):
+        with self.app.app_context():
+            db.session.add_all(
+                [
+                    SeasonalPrice(
+                        room_type_id=1,
+                        season_name="Normal",
+                        valid_from=date(2026, 1, 1),
+                        valid_to=date(2026, 12, 25),
+                        nightly_rate=1000,
+                    ),
+                    SeasonalPrice(
+                        room_type_id=1,
+                        season_name="Yılbaşı",
+                        valid_from=date(2026, 12, 25),
+                        valid_to=date(2027, 1, 5),
+                        nightly_rate=1300,
+                    ),
+                ]
+            )
+            db.session.commit()
+
+        with patch(FIND_AVAILABLE, return_value=[AVAILABLE_ROOM]):
+            response = self.client.get(
+                "/api/rooms/availability",
+                query_string={"check_in_date": "2026-12-23", "check_out_date": "2026-12-27"},
+            )
+
+        room = response.get_json()["rooms"][0]
+        self.assertEqual(room["nights"], 4)
+        # 2 gece normal (2 x 1000) + 2 gece yılbaşı (2 x 1300)
+        self.assertEqual(room["total_price"], 4600.0)
+
+    def test_total_price_is_empty_when_a_night_has_no_price(self):
+        with self.app.app_context():
+            db.session.add(
+                SeasonalPrice(
+                    room_type_id=1,
+                    season_name="Kısa",
+                    valid_from=date(2026, 11, 10),
+                    valid_to=date(2026, 11, 11),
+                    nightly_rate=1000,
+                )
+            )
+            db.session.commit()
+
+        with patch(FIND_AVAILABLE, return_value=[AVAILABLE_ROOM]):
+            response = self.client.get(
+                "/api/rooms/availability",
+                query_string={"check_in_date": "2026-11-10", "check_out_date": "2026-11-12"},
+            )
+
+        self.assertIsNone(response.get_json()["rooms"][0]["total_price"])
+
+    def test_rejects_too_long_search(self):
+        response = self.client.get(
+            "/api/rooms/availability",
+            query_string={"check_in_date": "2026-01-01", "check_out_date": "2026-06-01"},
+        )
+        self.assertEqual(response.status_code, 400)
 
     def test_rejects_invalid_date_range(self):
         response = self.client.get(
