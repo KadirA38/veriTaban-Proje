@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Kıyı Otel{% endblock %} | Kıyı Otel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+{#
+  required_roles: sayfayı görebilecek roller (boşluklarla ayrılmış).
+  Boş bırakılırsa sayfa herkese açıktır. Asıl yetki kontrolü API'dedir;
+  bu yalnızca kullanıcıyı doğru sayfaya yönlendirmek içindir.
+#}
+<body data-required-roles="{% block required_roles %}{% endblock %}">
+  <a class="skip-link" href="#main">İçeriğe geç</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark" aria-hidden="true"></span>
+        Kıyı Otel
+      </a>
+      <nav id="main-nav" class="main-nav" aria-label="Ana menü"></nav>
+      <div id="account" class="account"></div>
+    </div>
+  </header>
+
+  {% block hero %}{% endblock %}
+
+  <main id="main" class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/layout.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

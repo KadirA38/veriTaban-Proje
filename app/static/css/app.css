@@ -1,0 +1,726 @@
+/* =========================================================================
+   Kıyı Otel arayüzü
+   Tek vurgulu öğe: oda numaralarını taşıyan pirinç anahtar etiketi (.key-tag).
+   Geri kalan her şey sade tutulur.
+   ========================================================================= */
+
+:root {
+  --petrol: #12343b;
+  --petrol-dark: #0b252a;
+  --petrol-soft: #e3ecea;
+  --paper: #f6f8f7;
+  --surface: #ffffff;
+  --ink: #1c2427;
+  --muted: #5a6a6e;
+  --line: #d6dfdc;
+  --brass: #b58a3c;
+  --brass-light: #e9d8b4;
+  --brass-dark: #7a5a1f;
+
+  --ok: #2f7d5b;
+  --ok-soft: #e1f0e8;
+  --warn: #9a6412;
+  --warn-soft: #f7ead2;
+  --danger: #a33b3b;
+  --danger-soft: #f6e1e1;
+  --idle: #5b6770;
+  --idle-soft: #e7eaec;
+
+  --font-display: "Josefin Sans", "Century Gothic", "Futura", sans-serif;
+  --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+
+  /* Tip ölçeği (1.25 oranı) */
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.5625rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+
+  --radius: 6px;
+  --page-width: 68rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.55;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.2;
+  margin: 0 0 0.5em;
+}
+
+h1 { font-size: var(--step-3); }
+h2 { font-size: var(--step-2); }
+h3 { font-size: var(--step-1); }
+
+p {
+  margin: 0 0 1em;
+  max-width: 70ch;
+}
+
+a {
+  color: var(--petrol);
+}
+
+:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  background: var(--surface);
+  padding: 0.5rem 1rem;
+  z-index: 10;
+}
+
+.skip-link:focus {
+  left: 0.5rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* --- Üst bant ------------------------------------------------------------- */
+
+.topbar {
+  background: var(--petrol);
+  color: #fff;
+}
+
+.topbar-inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Küçük anahtar halkası işareti */
+.brand-mark {
+  width: 0.95rem;
+  height: 0.95rem;
+  border: 3px solid var(--brass);
+  border-radius: 50%;
+}
+
+.main-nav {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.main-nav a {
+  color: #dbe7e5;
+  text-decoration: none;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius);
+}
+
+.main-nav a:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.main-nav a[aria-current="page"] {
+  color: #fff;
+  box-shadow: inset 0 -2px 0 var(--brass);
+  border-radius: 0;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--step--1);
+  color: #dbe7e5;
+}
+
+.account .role {
+  color: var(--brass-light);
+}
+
+.account button {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 0.3rem 0.7rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.account button:hover {
+  border-color: #fff;
+}
+
+/* --- Sayfa düzeni -------------------------------------------------------------- */
+
+.page {
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.page-header {
+  margin-bottom: 1.5rem;
+}
+
+.page-header p {
+  color: var(--muted);
+}
+
+.section {
+  margin-top: 2.5rem;
+}
+
+.section:first-child {
+  margin-top: 0;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+}
+
+.narrow {
+  max-width: 28rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.empty {
+  padding: 2rem 1.5rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  color: var(--muted);
+  background: var(--surface);
+}
+
+/* --- Formlar --------------------------------------------------------------- */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 1rem;
+}
+
+.field label {
+  font-weight: 600;
+  font-size: var(--step--1);
+}
+
+.field .hint {
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+input,
+select,
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid #b9c6c3;
+  border-radius: var(--radius);
+  padding: 0.55rem 0.7rem;
+  width: 100%;
+}
+
+textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--petrol);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0 1rem;
+}
+
+.form-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+  border-radius: var(--radius);
+  padding: 0.6rem 0.8rem;
+  margin-bottom: 1rem;
+}
+
+/* --- Düğmeler ---------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font: inherit;
+  font-weight: 600;
+  border-radius: var(--radius);
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--petrol);
+  background: var(--petrol);
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover {
+  background: var(--petrol-dark);
+}
+
+.button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.button.secondary {
+  background: var(--surface);
+  color: var(--petrol);
+}
+
+.button.secondary:hover {
+  background: var(--petrol-soft);
+}
+
+.button.danger {
+  background: var(--surface);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+.button.danger:hover {
+  background: var(--danger-soft);
+}
+
+.button.small {
+  padding: 0.3rem 0.7rem;
+  font-size: var(--step--1);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* --- Anahtar etiketi: oda numarası ------------------------------------------------- */
+
+.key-tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 5.5rem;
+  height: 2.6rem;
+  padding: 0 0.9rem 0 1.9rem;
+  background: linear-gradient(160deg, var(--brass-light), var(--brass) 70%);
+  color: var(--petrol-dark);
+  border-radius: 1.3rem 0.45rem 0.45rem 1.3rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: var(--step-1);
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+/* Anahtar halkasının geçtiği delik */
+.key-tag::before {
+  content: "";
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-top: -0.35rem;
+  border-radius: 50%;
+  background: var(--paper);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.key-tag.muted-tag {
+  background: var(--idle-soft);
+  color: var(--idle);
+}
+
+/* --- Listeler ---------------------------------------------------------------- */
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.list-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.1rem 1.25rem;
+}
+
+.list-item + .list-item {
+  border-top: 1px solid var(--line);
+}
+
+.list-item h3 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  color: var(--muted);
+  font-size: var(--step--1);
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.price {
+  text-align: right;
+}
+
+.price strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 600;
+}
+
+.price span {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.list-item .expand {
+  grid-column: 1 / -1;
+  border-top: 1px dashed var(--line);
+  padding-top: 1rem;
+}
+
+/* --- Durum rozetleri ------------------------------------------------------------- */
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  font-size: var(--step--1);
+  font-weight: 600;
+  background: var(--idle-soft);
+  color: var(--idle);
+}
+
+.badge.pending,
+.badge.cleaning { background: var(--warn-soft); color: var(--warn); }
+.badge.confirmed,
+.badge.available,
+.badge.completed-ok { background: var(--ok-soft); color: var(--ok); }
+.badge.checked_in,
+.badge.occupied { background: var(--petrol-soft); color: var(--petrol); }
+.badge.cancelled { background: var(--danger-soft); color: var(--danger); }
+
+/* --- Tablolar (personel ekranları) ---------------------------------------------- */
+
+.table-wrap {
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+th {
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--paper);
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+td.number,
+th.number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Giriş ve kayıt ------------------------------------------------------------- */
+
+.auth-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 28rem) minmax(0, 22rem);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.demo-accounts {
+  padding-top: 1.5rem;
+}
+
+.demo-accounts h2 {
+  font-size: var(--step-1);
+}
+
+.demo-accounts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.demo-accounts li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.demo-fill {
+  min-width: 7rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--petrol);
+  background: var(--petrol-soft);
+  border: 0;
+  border-radius: var(--radius);
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+}
+
+.register-panel {
+  max-width: 46rem;
+}
+
+/* --- Oda arama: üst banttan devam eden arama çubuğu ------------------------------ */
+
+.search-hero {
+  background: var(--petrol);
+  color: #fff;
+  padding: 2.25rem 1.25rem 2.75rem;
+}
+
+.search-hero-inner {
+  max-width: var(--page-width);
+  margin: 0 auto;
+}
+
+.search-hero h1 {
+  font-size: var(--step-4);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  margin-bottom: 1.25rem;
+  max-width: 20ch;
+}
+
+.search-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 0.75rem;
+  align-items: end;
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.search-bar .field {
+  margin: 0;
+}
+
+.search-bar .button {
+  height: 2.75rem;
+  background: var(--brass);
+  border-color: var(--brass);
+  color: var(--petrol-dark);
+}
+
+.search-bar .button:hover {
+  background: var(--brass-dark);
+  border-color: var(--brass-dark);
+  color: #fff;
+}
+
+.result-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.result-summary h2 {
+  margin: 0;
+}
+
+.booking-done {
+  color: var(--ok);
+  font-weight: 600;
+}
+
+/* --- Rezervasyonlarım ---------------------------------------------------------------- */
+
+.stay-lines {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+details.cancelled-list summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.confirm-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  font-size: var(--step--1);
+}
+
+/* --- Bildirim ---------------------------------------------------------------- */
+
+.toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  max-width: 24rem;
+  padding: 0.8rem 1.1rem;
+  border-radius: var(--radius);
+  background: var(--petrol);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(12, 38, 43, 0.25);
+  z-index: 20;
+}
+
+.toast.error {
+  background: var(--danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toast {
+    animation: toast-in 180ms ease-out;
+  }
+
+  @keyframes toast-in {
+    from { transform: translateY(0.5rem); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
+
+/* --- Küçük ekranlar ---------------------------------------------------------------- */
+
+@media (max-width: 52rem) {
+  .auth-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .search-bar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .search-bar .button {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 40rem) {
+  .search-hero h1 {
+    font-size: var(--step-3);
+  }
+
+  .search-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .list-item {
+    grid-template-columns: auto 1fr;
+  }
+
+  .list-item > .price,
+  .list-item > .actions {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+
+  .account {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
