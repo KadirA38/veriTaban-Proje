@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Rezervasyonlarım{% endblock %}
+{% block required_roles %}guest{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Rezervasyonlarım</h1>
+  <p>Onay bekleyen veya onaylanmış rezervasyonlarınızı buradan iptal edebilirsiniz.</p>
+</header>
+
+<div id="page-error" class="form-error" role="alert" hidden></div>
+
+<section class="section" aria-labelledby="upcoming-title">
+  <h2 id="upcoming-title">Yaklaşan</h2>
+  <ul id="upcoming" class="list"></ul>
+  <p id="upcoming-empty" class="empty" hidden>
+    Yaklaşan bir rezervasyonunuz yok. <a href="/">Boş odalara göz atın</a>.
+  </p>
+</section>
+
+<section class="section" aria-labelledby="history-title">
+  <h2 id="history-title">Geçmiş konaklamalar</h2>
+  <ul id="history" class="list"></ul>
+  <p id="history-empty" class="empty" hidden>Henüz tamamlanmış bir konaklamanız yok.</p>
+</section>
+
+<section class="section" id="cancelled-section" hidden>
+  <details class="cancelled-list">
+    <summary id="cancelled-summary">İptal edilenler</summary>
+    <ul id="cancelled" class="list"></ul>
+  </details>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/my_reservations.js') }}"></script>
+{% endblock %}
