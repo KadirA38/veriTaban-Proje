@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Odalar{% endblock %}
+{% block required_roles %}receptionist admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-title-row">
+  <h1>Odalar</h1>
+  <span id="room-summary" class="muted" aria-live="polite"></span>
+</div>
+
+<div id="page-error" class="form-error" role="alert" hidden></div>
+
+<section aria-labelledby="board-title">
+  <h2 id="board-title" class="visually-hidden">Anahtar panosu</h2>
+  <div id="key-board" class="key-board"></div>
+  <ul class="legend" aria-label="Renklerin anlamı">
+    <li><span class="badge available">Boş</span> anahtar panoda</li>
+    <li><span class="badge occupied">Dolu</span> anahtar misafirde</li>
+    <li><span class="badge cleaning">Temizlikte</span> çıkıştan sonra hazırlanıyor</li>
+    <li><span class="badge">Bakımda</span> satışa kapalı</li>
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="cleaning-title">
+  <div class="section-head">
+    <h2 id="cleaning-title">Bekleyen temizlikler</h2>
+    <span id="cleaning-count" class="count"></span>
+  </div>
+  <p class="muted">Temizlik tamamlanınca oda veritabanındaki tetikleyici ile yeniden "Boş" olur.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Oda</th><th>Açılış</th><th>Not</th><th class="number">İşlem</th></tr>
+      </thead>
+      <tbody id="cleaning"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/reception_rooms.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Yeni rezervasyon{% endblock %}
+{% block required_roles %}receptionist admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
+{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <h1>Misafir adına rezervasyon</h1>
+  <p>Telefonla veya resepsiyonda gelen talepler için. Misafiri seçin, tarihleri ve odayı belirleyin.</p>
+</header>
+
+<div class="steps">
+  <section class="panel step" id="step-guest" aria-labelledby="guest-title">
+    <h2 id="guest-title">Misafir</h2>
+    <div class="field">
+      <label for="guest-search">Kayıtlı misafir ara</label>
+      <input id="guest-search" type="search" placeholder="Ad, soyad, e-posta veya kimlik no" autocomplete="off">
+    </div>
+    <ul id="guest-results" class="choice-list"></ul>
+
+    <p class="actions"><button class="button secondary small" type="button" id="new-guest-toggle">Yeni misafir kaydı aç</button></p>
+    <fieldset id="new-guest" hidden>
+      <legend class="visually-hidden">Yeni misafir</legend>
+      <div class="field-row">
+        <div class="field"><label for="first_name">Ad</label><input id="first_name" maxlength="100"></div>
+        <div class="field"><label for="last_name">Soyad</label><input id="last_name" maxlength="100"></div>
+      </div>
+      <div class="field-row">
+        <div class="field"><label for="guest_email">E-posta</label><input id="guest_email" type="email" maxlength="254"></div>
+        <div class="field"><label for="guest_phone">Telefon</label><input id="guest_phone" type="tel" maxlength="32"></div>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="panel step" id="step-room" aria-labelledby="room-title">
+    <h2 id="room-title">Tarihler ve oda</h2>
+    <form id="room-search" class="inline-form" novalidate>
+      <div class="field"><label for="check_in_date">Giriş</label><input id="check_in_date" type="date" required></div>
+      <div class="field"><label for="check_out_date">Çıkış</label><input id="check_out_date" type="date" required></div>
+      <div class="field">
+        <label for="room_type_id">Oda tipi</label>
+        <select id="room_type_id"><option value="">Tüm oda tipleri</option></select>
+      </div>
+      <button class="button secondary" type="submit">Boş odaları göster</button>
+    </form>
+    <p class="form-error" id="room-error" role="alert" hidden></p>
+    <ul id="room-results" class="choice-list spaced"></ul>
+  </section>
+
+  <section class="panel step" id="step-confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Kaydet</h2>
+    <form id="reservation-form" novalidate>
+      <p id="reservation-summary" class="muted">Misafir ve oda seçince özet burada görünür.</p>
+      <div class="field">
+        <label for="special_requests">Özel istek (isteğe bağlı)</label>
+        <textarea id="special_requests" maxlength="1000"></textarea>
+      </div>
+      <label class="checkbox"><input type="checkbox" id="confirm-now" checked> Onaylı olarak kaydet</label>
+      <p class="hint muted">İşaretli değilse rezervasyon "Onay bekliyor" durumunda kalır.</p>
+      <p class="form-error" id="reservation-error" role="alert" hidden></p>
+      <button class="button" type="submit">Rezervasyonu kaydet</button>
+    </form>
+    <div id="reservation-done" hidden></div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/pages/reception_new_reservation.js') }}"></script>
+{% endblock %}

@@ -73,7 +73,7 @@
     if (role === "guest" || !session) {
       return `<button class="button" type="button" data-book="${room.room_id}">Rezerve et</button>`;
     }
-    return `<span class="muted">Personel rezervasyonları resepsiyon ekranından yapılır.</span>`;
+    return `<a class="button secondary" href="/resepsiyon/rezervasyon">Misafir adına rezervasyon</a>`;
   }
 
   function roomRow(room) {

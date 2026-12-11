@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Konaklama hesabı{% endblock %}
+{% block required_roles %}receptionist admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
+{% endblock %}
+
+{% block content %}
+<div id="stay-page" data-stay-id="{{ stay_id }}">
+  <p><a href="/resepsiyon">Bugün ekranına dön</a></p>
+  <div id="page-error" class="form-error" role="alert" hidden></div>
+
+  <header class="stay-header" id="stay-header"></header>
+
+  <div class="two-column">
+    <div>
+      <section aria-labelledby="bill-title">
+        <h2 id="bill-title">Hesap</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Kalem</th><th class="number">Adet</th><th class="number">Birim fiyat</th><th class="number">Tutar</th><th>Eklenme</th></tr>
+            </thead>
+            <tbody id="bill-lines"></tbody>
+          </table>
+          <div class="bill-total">
+            <span id="bill-total-label">Toplam</span>
+            <strong id="bill-total"></strong>
+          </div>
+        </div>
+        <p class="muted" id="bill-note"></p>
+      </section>
+
+      <section class="section" id="checkout-section" aria-labelledby="checkout-title" hidden>
+        <h2 id="checkout-title">Check-out</h2>
+        <div class="panel" id="checkout"></div>
+      </section>
+
+      <section class="section" id="payments-section" aria-labelledby="payments-title" hidden>
+        <h2 id="payments-title">Ödemeler</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tarih</th><th>Yöntem</th><th>Durum</th><th class="number">Tutar</th></tr></thead>
+            <tbody id="payments"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <aside>
+      <section class="panel" id="add-service-section" aria-labelledby="add-service-title" hidden>
+        <h2 id="add-service-title">Ek hizmet ekle</h2>
+        <form id="add-service-form" novalidate>
+          <div class="form-error" role="alert" hidden></div>
+          <div class="field">
+            <label for="service_id">Hizmet</label>
+            <select id="service_id" name="service_id" required></select>
+          </div>
+          <div class="field">
+            <label for="quantity">Adet</label>
+            <input id="quantity" name="quantity" type="number" min="1" max="100" value="1" required>
+          </div>
+          <button class="button" type="submit">Hesaba ekle</button>
+        </form>
+      </section>
+
+      <section class="panel section" aria-labelledby="details-title">
+        <h2 id="details-title">Rezervasyon</h2>
+        <dl class="details" id="details"></dl>
+      </section>
+    </aside>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/checkout.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/reception_stay.js') }}"></script>
+{% endblock %}
