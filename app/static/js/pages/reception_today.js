@@ -135,8 +135,9 @@
 
   async function runAction(button, path, successMessage) {
     try {
-      await UI.busy(button, () => Api.post(path));
-      UI.toast(successMessage);
+      const result = await UI.busy(button, () => Api.post(path));
+      const note = result && result.notification ? ` ${notificationMessage(result.notification)}` : "";
+      UI.toast(`${successMessage}${note}`);
       load();
     } catch (exception) {
       UI.toast(exception.message, "error");

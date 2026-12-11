@@ -225,6 +225,7 @@
       done.innerHTML = `
         <p class="booking-done">Rezervasyon kaydedildi (no ${UI.esc(reservation.reservation_id)},
         ${UI.esc(Labels.reservation[reservation.status] || reservation.status)}).</p>
+        ${reservation.notification ? `<p class="muted">${UI.esc(notificationMessage(reservation.notification))}</p>` : ""}
         <div class="actions">
           <a class="button" href="/resepsiyon">Bugün ekranına dön</a>
           <a class="button secondary" href="/resepsiyon/rezervasyon">Yeni rezervasyon</a>

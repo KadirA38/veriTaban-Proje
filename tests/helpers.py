@@ -8,6 +8,7 @@ Testler MySQL gerektirmez: SQLite bellek veritabanında entity'lerden tablolar
 oluşturulur. MySQL'e özgü stored procedure çağrıları unittest.mock ile taklit edilir.
 """
 
+import logging
 import unittest
 from datetime import date
 
@@ -23,6 +24,9 @@ TEST_CONFIG = {
     "SECRET_KEY": "test-only-secret-key-with-at-least-32-chars",
     "JWT_SECRET_KEY": "test-only-jwt-key-with-at-least-32-characters",
     "SQLALCHEMY_DATABASE_URI": "sqlite://",
+    # .env'de e-posta ayarı olsa bile testler gerçek e-posta göndermez.
+    "MAIL_SERVER": None,
+    "MAIL_SUPPRESS_SEND": True,
 }
 
 
@@ -30,8 +34,13 @@ TEST_PASSWORD = "Sifre123!"
 
 
 class ApiTestCase(unittest.TestCase):
+    # Alt sınıflar test ayarlarını genişletebilir (ör. e-posta sunucusu).
+    extra_config = {}
+
     def setUp(self):
-        self.app = create_app(TEST_CONFIG)
+        self.app = create_app({**TEST_CONFIG, **self.extra_config})
+        # Beklenen uyarılar (ör. loga yazılan e-posta) test çıktısını kirletmesin.
+        self.app.logger.setLevel(logging.ERROR)
         self.client = self.app.test_client()
         with self.app.app_context():
             db.create_all()

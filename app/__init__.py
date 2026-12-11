@@ -10,7 +10,7 @@ Katmanlar:
 from flask import Flask
 
 from config import Config
-from app.extensions import db, jwt
+from app.extensions import db, jwt, mail
 
 
 def create_app(test_config=None):
@@ -30,6 +30,7 @@ def create_app(test_config=None):
 
     db.init_app(app)
     jwt.init_app(app)
+    mail.init_app(app)
 
     # Entity sınıflarının SQLAlchemy'ye kaydolması için içe aktarılır.
     from app import entities  # noqa: F401

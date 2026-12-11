@@ -3,6 +3,7 @@ from app.extensions import db
 from app.repositories.guest_repository import GuestRepository
 from app.repositories.reservation_repository import ReservationRepository
 from app.repositories.room_repository import RoomRepository
+from app.services.notification_service import NotificationService
 from app.services.room_service import RoomService
 from app.utils.errors import ApiError, ConflictError, NotFoundError
 
@@ -128,12 +129,18 @@ class ReservationService:
         return serialize_reservation(reservation)
 
     def confirm(self, reservation_id):
+        """Rezervasyonu onaylar ve misafire onay e-postası gönderir.
+
+        E-posta onay kaydedildikten sonra gönderilir; gönderilemezse onay geri
+        alınmaz, sonuç "notification" alanında bildirilir.
+        """
         reservation = self._get(reservation_id)
         if reservation.status != "pending":
             raise ConflictError("Only pending reservations can be confirmed.")
         reservation.status = "confirmed"
         db.session.commit()
-        return serialize_reservation(reservation)
+        notification = NotificationService().reservation_confirmed(reservation)
+        return {**serialize_reservation(reservation), "notification": notification}
 
     # --- Yardımcılar -------------------------------------------------------------
 

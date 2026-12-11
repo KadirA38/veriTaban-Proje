@@ -224,6 +224,16 @@ const Fmt = (() => {
   };
 })();
 
+// Rezervasyon onayından dönen e-posta bildirimi sonucunu kullanıcı mesajına çevirir.
+function notificationMessage(notification) {
+  if (!notification) return "";
+  if (notification.sent) return `Misafire onay e-postası gönderildi (${notification.to}).`;
+  if (notification.mode === "log") {
+    return "E-posta ayarı yapılmadığı için onay e-postası gönderilmedi, içeriği sunucu loguna yazıldı.";
+  }
+  return "Onay e-postası gönderilemedi; rezervasyon yine de onaylandı.";
+}
+
 const Labels = {
   reservation: {
     pending: "Onay bekliyor",

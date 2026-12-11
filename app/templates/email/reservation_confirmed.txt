@@ -1,0 +1,18 @@
+Merhaba {{ guest_name }},
+
+Rezervasyonunuz onaylandı. Bilgileriniz:
+
+Rezervasyon no : {{ reservation_id }}
+Oda            : {{ room_number }} ({{ room_type }})
+Giriş          : {{ check_in_date }}
+Çıkış          : {{ check_out_date }} ({{ nights }} gece)
+Kişi sayısı    : {{ guest_count }}
+{% if estimated_total %}Tahmini tutar  : {{ estimated_total }} (ek hizmetler hariç)
+{% endif %}{% if special_requests %}Özel isteğiniz : {{ special_requests }}
+{% endif %}
+Kesin tutar, konaklama sonunda her gecenin sezon fiyatı ve aldığınız ek
+hizmetlere göre hesaplanır.
+{% if reservations_url %}
+Rezervasyonlarınızı görmek veya iptal etmek için: {{ reservations_url }}
+{% endif %}
+Kıyı Otel
