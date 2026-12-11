@@ -1,0 +1,419 @@
+/* =========================================================================
+   Personel ekranları (resepsiyon ve yönetim). app.css'in üzerine yüklenir.
+   Bu ekranlar gün boyu kullanılan iş araçlarıdır: yoğun ama sakin.
+   ========================================================================= */
+
+.page.wide {
+  max-width: 80rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.page-title-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.page-title-row h1 {
+  margin: 0;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.section-head h2 {
+  margin: 0;
+}
+
+.count {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* Tablo içindeki anahtar etiketi biraz küçük */
+td .key-tag {
+  min-width: 4.4rem;
+  height: 2.1rem;
+  padding: 0 0.7rem 0 1.6rem;
+  font-size: var(--step-0);
+}
+
+td .key-tag::before {
+  left: 0.55rem;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: -0.275rem;
+}
+
+td.actions-cell {
+  text-align: right;
+  white-space: nowrap;
+}
+
+td.actions-cell .actions {
+  justify-content: flex-end;
+}
+
+.row-panel td {
+  background: var(--paper);
+}
+
+.inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.inline-form .field {
+  margin: 0;
+  min-width: 10rem;
+}
+
+.inline-form .amount {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.two-column {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* --- Konaklama hesabı ------------------------------------------------------------ */
+
+.stay-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+
+.stay-header h1 {
+  margin: 0;
+}
+
+.bill-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.9rem;
+  border-top: 2px solid var(--ink);
+  font-weight: 600;
+}
+
+.bill-total strong {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+}
+
+dl.details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem 1rem;
+  margin: 0;
+  font-size: var(--step--1);
+}
+
+dl.details dt {
+  color: var(--muted);
+}
+
+dl.details dd {
+  margin: 0;
+}
+
+/* --- Anahtar panosu: resepsiyonun arkasındaki oda anahtarları ----------------------------- */
+
+.key-board {
+  background: var(--petrol);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.key-board-floor h3 {
+  color: var(--brass-light);
+  font-size: var(--step-0);
+  margin-bottom: 0.6rem;
+}
+
+.key-hooks {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.key-hook {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+  border-top: 4px solid var(--idle);
+}
+
+.key-hook.available { border-top-color: var(--ok); }
+.key-hook.occupied { border-top-color: var(--petrol); }
+.key-hook.cleaning { border-top-color: var(--warn); }
+.key-hook.maintenance { border-top-color: var(--idle); }
+
+/* Odada değilken anahtar panoda asılıdır; doluyken misafirdedir */
+.key-hook.occupied .key-tag {
+  background: var(--idle-soft);
+  color: var(--idle);
+}
+
+.key-hook .meta {
+  font-size: var(--step--1);
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  font-size: var(--step--1);
+  color: var(--muted);
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* --- Yeni rezervasyon adımları ---------------------------------------------------------- */
+
+.steps {
+  display: grid;
+  gap: 1.25rem;
+  counter-reset: step;
+}
+
+.step h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--step-1);
+}
+
+.step h2::before {
+  counter-increment: step;
+  content: counter(step);
+  display: inline-grid;
+  place-items: center;
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  background: var(--petrol);
+  color: #fff;
+  font-size: var(--step--1);
+}
+
+.step[aria-disabled="true"] {
+  opacity: 0.55;
+}
+
+.choice-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.choice-list label {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  cursor: pointer;
+  background: var(--surface);
+}
+
+.choice-list input[type="radio"] {
+  width: auto;
+}
+
+.choice-list label:has(input:checked) {
+  border-color: var(--petrol);
+  box-shadow: inset 0 0 0 1px var(--petrol);
+}
+
+.choice-list.spaced {
+  margin-top: 1rem;
+}
+
+.choice-list .grow {
+  flex: 1;
+}
+
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+.checkbox input {
+  width: auto;
+}
+
+/* --- Yönetim ---------------------------------------------------------------------- */
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1.5rem;
+}
+
+.tabs a {
+  padding: 0.55rem 0.9rem;
+  text-decoration: none;
+  color: var(--muted);
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+}
+
+.tabs a[aria-current="page"] {
+  color: var(--petrol);
+  border-bottom-color: var(--brass);
+}
+
+.editor {
+  margin-bottom: 1.5rem;
+}
+
+.editor h2 {
+  font-size: var(--step-1);
+}
+
+/* --- Raporlar ---------------------------------------------------------------------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+}
+
+.stat .value {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 600;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat .label {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 1.5rem;
+}
+
+.charts figure {
+  margin: 0;
+}
+
+.charts figcaption h3 {
+  margin-bottom: 0.75rem;
+}
+
+.chart {
+  position: relative;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.chart .grid line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.chart text {
+  fill: var(--muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+}
+
+.chart .bar:hover,
+.chart .bar:focus {
+  opacity: 0.8;
+  outline: none;
+}
+
+.chart-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--ink);
+  color: #fff;
+  font-size: var(--step--1);
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius);
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 8px));
+}
+
+details.data-table summary {
+  cursor: pointer;
+  color: var(--petrol);
+  font-weight: 600;
+  margin: 0.75rem 0;
+}
+
+@media (max-width: 52rem) {
+  .two-column {
+    grid-template-columns: 1fr;
+  }
+}

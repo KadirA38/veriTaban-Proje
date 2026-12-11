@@ -30,6 +30,41 @@ const Api = (() => {
       "Misafir hesabıyla yalnızca kendi adınıza rezervasyon yapabilirsiniz.",
     "The database could not complete the request.":
       "Veritabanı isteği tamamlayamadı. Biraz sonra tekrar deneyin.",
+
+    // Resepsiyon işlemleri (bir kısmı veritabanı tetikleyici/prosedürlerinden gelir)
+    "Only pending reservations can be confirmed.": "Yalnızca onay bekleyen rezervasyonlar onaylanabilir.",
+    "Only confirmed reservations can be checked in.": "Yalnızca onaylanmış rezervasyonlara giriş yapılabilir.",
+    "Check-in is only possible between the reservation's check-in and check-out dates.":
+      "Giriş yalnızca rezervasyonun giriş ve çıkış tarihleri arasında yapılabilir.",
+    "Only checked-in reservations can be checked out.": "Yalnızca konaklayan misafirin çıkışı yapılabilir.",
+    "Only an active checked-in reservation can be checked out.":
+      "Yalnızca konaklayan misafirin çıkışı yapılabilir.",
+    "No active stay exists for this reservation.": "Bu rezervasyon için açık bir konaklama yok.",
+    "A seasonal room rate is missing for one or more stay nights.":
+      "Konaklamanın bazı geceleri için sezon fiyatı tanımlı değil. İşlem geri alındı; önce sezon fiyatını ekleyin.",
+    "Services can only be added to an active stay.": "Ek hizmet yalnızca devam eden konaklamaya eklenebilir.",
+    "Extra service not found.": "Ek hizmet bulunamadı.",
+    "Cancelled and completed reservations cannot be reopened.":
+      "İptal edilmiş veya tamamlanmış rezervasyon yeniden açılamaz.",
+    "This cleaning record is already completed.": "Bu temizlik zaten tamamlanmış.",
+    "Reservation not found.": "Rezervasyon bulunamadı.",
+    "Stay not found.": "Konaklama bulunamadı.",
+    "Guest not found.": "Misafir bulunamadı.",
+    "Room not found.": "Oda bulunamadı.",
+
+    // Yönetim ekranları
+    "Season price date ranges cannot overlap for a room type.":
+      "Bu oda tipi için seçilen tarihlerde başka bir sezon fiyatı var.",
+    "Season price end date must be after its start date.":
+      "Sezon bitiş tarihi başlangıç tarihinden sonra olmalı.",
+    "A value violates a database check constraint.":
+      "Girilen değerlerden biri kurallara uymuyor (ör. bitiş tarihi başlangıçtan önce).",
+    "The record is in use by other records and cannot be deleted.":
+      "Bu kayıt başka kayıtlarda kullanıldığı için silinemez.",
+    "A referenced record does not exist.": "Seçilen bağlantılı kayıt bulunamadı.",
+    "Housekeeping staff do not need a login account.": "Kat görevlilerine giriş hesabı açılmaz.",
+    "This staff member already has an account.": "Bu personelin zaten bir hesabı var.",
+    "Send at least one field to update.": "Güncellemek için en az bir alanı değiştirin.",
   };
 
   class ApiError extends Error {

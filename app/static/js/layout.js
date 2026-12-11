@@ -53,7 +53,7 @@ const UI = (() => {
 })();
 
 const Layout = (() => {
-  // Her rol için menü. Personel ekranları eklendikçe bu liste büyür.
+  // Her rol için menü.
   const MENUS = {
     anonymous: [
       { href: "/", label: "Oda ara" },
@@ -64,15 +64,26 @@ const Layout = (() => {
       { href: "/", label: "Oda ara" },
       { href: "/rezervasyonlarim", label: "Rezervasyonlarım" },
     ],
-    receptionist: [{ href: "/", label: "Oda ara" }],
-    admin: [{ href: "/", label: "Oda ara" }],
+    receptionist: [
+      { href: "/resepsiyon", label: "Bugün" },
+      { href: "/resepsiyon/odalar", label: "Odalar" },
+      { href: "/resepsiyon/rezervasyon", label: "Yeni rezervasyon" },
+      { href: "/", label: "Oda ara" },
+    ],
+    admin: [
+      { href: "/yonetim/raporlar", label: "Raporlar" },
+      { href: "/yonetim", label: "Yönetim" },
+      { href: "/resepsiyon", label: "Bugün" },
+      { href: "/resepsiyon/odalar", label: "Odalar" },
+      { href: "/resepsiyon/rezervasyon", label: "Yeni rezervasyon" },
+    ],
   };
 
   // Giriş sonrası her rolün varsayılan sayfası.
   const HOME = {
     guest: "/rezervasyonlarim",
-    receptionist: "/",
-    admin: "/",
+    receptionist: "/resepsiyon",
+    admin: "/yonetim/raporlar",
   };
 
   function homeFor(role) {

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Bugün{% endblock %}
+{% block required_roles %}receptionist admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-title-row">
+  <h1 id="today-title">Bugün</h1>
+  <a class="button" href="/resepsiyon/rezervasyon">Yeni rezervasyon</a>
+</div>
+
+<div id="page-error" class="form-error" role="alert" hidden></div>
+
+<section class="section" aria-labelledby="arrivals-title">
+  <div class="section-head">
+    <h2 id="arrivals-title">Bugün gelecekler</h2>
+    <span id="arrivals-count" class="count"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Oda</th><th>Misafir</th><th>Kalış</th><th>Durum</th><th class="number">İşlem</th></tr>
+      </thead>
+      <tbody id="arrivals"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="departures-title">
+  <div class="section-head">
+    <h2 id="departures-title">Bugün çıkacaklar</h2>
+    <span id="departures-count" class="count"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Oda</th><th>Misafir</th><th>Kalış</th><th>Durum</th><th class="number">İşlem</th></tr>
+      </thead>
+      <tbody id="departures"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="pending-title">
+  <div class="section-head">
+    <h2 id="pending-title">Onay bekleyen rezervasyonlar</h2>
+    <span id="pending-count" class="count"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Oda</th><th>Misafir</th><th>Kalış</th><th>Özel istek</th><th class="number">İşlem</th></tr>
+      </thead>
+      <tbody id="pending"></tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="inhouse-title">
+  <div class="section-head">
+    <h2 id="inhouse-title">Otelde kalan misafirler</h2>
+    <span id="inhouse-count" class="count"></span>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Oda</th><th>Misafir</th><th>Giriş</th><th>Çıkış</th><th class="number">İşlem</th></tr>
+      </thead>
+      <tbody id="inhouse"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/checkout.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/reception_today.js') }}"></script>
+{% endblock %}
