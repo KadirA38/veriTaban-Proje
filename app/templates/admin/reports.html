@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Raporlar{% endblock %}
+{% block required_roles %}admin{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/staff.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="page-title-row">
+  <h1>Raporlar</h1>
+</div>
+
+<div id="page-error" class="form-error" role="alert" hidden></div>
+
+<section aria-labelledby="monthly-title">
+  <div class="section-head">
+    <h2 id="monthly-title">Aylık rapor</h2>
+    <form id="month-form" class="inline-form" novalidate>
+      <div class="field">
+        <label for="month">Ay</label>
+        <input id="month" name="month" type="month" required>
+      </div>
+    </form>
+  </div>
+  <div class="stats" id="monthly" aria-live="polite"></div>
+  <p class="muted">Doluluk oranı = dolu oda-gece / (oda sayısı x ayın gün sayısı). Gelir, o ay check-out yapan konaklamaların toplamıdır.</p>
+</section>
+
+<section class="section" aria-labelledby="yearly-title">
+  <div class="section-head">
+    <h2 id="yearly-title">Yıllık görünüm</h2>
+    <form id="year-form" class="inline-form" novalidate>
+      <div class="field">
+        <label for="year">Yıl</label>
+        <select id="year" name="year"></select>
+      </div>
+    </form>
+  </div>
+  <div class="charts">
+    <figure class="panel" aria-labelledby="revenue-caption">
+      <figcaption id="revenue-caption"><h3>Aylık gelir</h3></figcaption>
+      <div class="chart" id="revenue-chart"></div>
+    </figure>
+    <figure class="panel" aria-labelledby="occupancy-caption">
+      <figcaption id="occupancy-caption"><h3>Aylık doluluk oranı</h3></figcaption>
+      <div class="chart" id="occupancy-chart"></div>
+    </figure>
+  </div>
+  <details class="data-table">
+    <summary>Tablo olarak göster</summary>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Ay</th><th class="number">Dolu oda-gece</th><th class="number">Doluluk</th><th class="number">Gelir</th></tr></thead>
+        <tbody id="yearly-table"></tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section class="section" aria-labelledby="logs-title">
+  <div class="section-head">
+    <h2 id="logs-title">İşlem geçmişi</h2>
+    <form id="log-form" class="inline-form" novalidate>
+      <div class="field">
+        <label for="entity">Tablo</label>
+        <select id="entity" name="entity">
+          <option value="">Tümü</option>
+          <option value="reservations">Rezervasyonlar</option>
+          <option value="payments">Ödemeler</option>
+        </select>
+      </div>
+    </form>
+  </div>
+  <p class="muted">Son 25 işlem. Bu kayıtları uygulama değil, veritabanındaki tetikleyiciler yazar.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Zaman</th><th>Tablo</th><th class="number">Kayıt no</th><th>İşlem</th><th>Ayrıntı</th></tr></thead>
+      <tbody id="logs"></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/bar_chart.js') }}"></script>
+<script src="{{ url_for('static', filename='js/pages/admin_reports.js') }}"></script>
+{% endblock %}
