@@ -13,6 +13,7 @@ from app.utils.validators import (
     require_date_range,
     require_email,
     require_id,
+    require_int_range,
     require_text,
 )
 
@@ -46,6 +47,9 @@ def create_reservation():
     room_id = require_id(payload, "room_id")
     check_in_date, check_out_date = require_date_range(payload)
     special_requests = optional_text(payload, "special_requests", 1000)
+    guest_count = 1
+    if payload.get("guest_count") is not None:
+        guest_count = require_int_range(payload, "guest_count", 1, 20)
 
     if user.role == "guest":
         if payload.get("guest_id") is not None or payload.get("guest") is not None:
@@ -67,6 +71,7 @@ def create_reservation():
         guest_details=guest_details,
         special_requests=special_requests,
         created_by_user_id=user.user_id,
+        guest_count=guest_count,
     )
     return reservation.to_dict(), 201
 

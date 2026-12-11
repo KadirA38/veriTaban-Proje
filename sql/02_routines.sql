@@ -54,6 +54,7 @@ BEFORE INSERT ON reservations
 FOR EACH ROW
 BEGIN
     DECLARE v_locked_room_id BIGINT UNSIGNED DEFAULT NULL;
+    DECLARE v_capacity TINYINT UNSIGNED DEFAULT NULL;
     DECLARE v_overlap_reservation_id BIGINT UNSIGNED DEFAULT NULL;
     DECLARE CONTINUE HANDLER FOR NOT FOUND
         SET v_overlap_reservation_id = NULL;
@@ -63,14 +64,21 @@ BEGIN
             SET MESSAGE_TEXT = 'Check-out date must be after check-in date.';
     END IF;
 
-    SELECT room_id INTO v_locked_room_id
-    FROM rooms
-    WHERE room_id = NEW.room_id
-    FOR UPDATE;
+    -- Yalnızca oda satırı kilitlenir (OF r); oda tipi satırı kilitlenmez.
+    SELECT r.room_id, rt.capacity INTO v_locked_room_id, v_capacity
+    FROM rooms AS r
+    JOIN room_types AS rt ON rt.room_type_id = r.room_type_id
+    WHERE r.room_id = NEW.room_id
+    FOR UPDATE OF r;
 
     IF v_locked_room_id IS NULL THEN
         SIGNAL SQLSTATE '45000'
             SET MESSAGE_TEXT = 'Reservation room does not exist.';
+    END IF;
+
+    IF NEW.guest_count > v_capacity THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Guest count exceeds the room capacity.';
     END IF;
 
     -- Not: Tetikleyici, kendisini çalıştıran tabloyu (reservations) FOR UPDATE ile
@@ -95,6 +103,7 @@ BEFORE UPDATE ON reservations
 FOR EACH ROW
 BEGIN
     DECLARE v_locked_room_id BIGINT UNSIGNED DEFAULT NULL;
+    DECLARE v_capacity TINYINT UNSIGNED DEFAULT NULL;
     DECLARE v_overlap_reservation_id BIGINT UNSIGNED DEFAULT NULL;
     DECLARE CONTINUE HANDLER FOR NOT FOUND
         SET v_overlap_reservation_id = NULL;
@@ -122,15 +131,22 @@ BEGIN
     IF NEW.room_id <> OLD.room_id
        OR NEW.check_in_date <> OLD.check_in_date
        OR NEW.check_out_date <> OLD.check_out_date
+       OR NEW.guest_count <> OLD.guest_count
        OR NEW.status <> OLD.status THEN
-        SELECT room_id INTO v_locked_room_id
-        FROM rooms
-        WHERE room_id = NEW.room_id
-        FOR UPDATE;
+        SELECT r.room_id, rt.capacity INTO v_locked_room_id, v_capacity
+        FROM rooms AS r
+        JOIN room_types AS rt ON rt.room_type_id = r.room_type_id
+        WHERE r.room_id = NEW.room_id
+        FOR UPDATE OF r;
 
         IF v_locked_room_id IS NULL THEN
             SIGNAL SQLSTATE '45000'
                 SET MESSAGE_TEXT = 'Reservation room does not exist.';
+        END IF;
+
+        IF NEW.guest_count > v_capacity THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Guest count exceeds the room capacity.';
         END IF;
 
         -- Oda satırı kilidi eşzamanlı çakışmaları engeller (bkz. INSERT tetikleyicisi).
@@ -166,6 +182,7 @@ BEGIN
             'guest_id', NEW.guest_id,
             'check_in_date', NEW.check_in_date,
             'check_out_date', NEW.check_out_date,
+            'guest_count', NEW.guest_count,
             'status', NEW.status
         )
     );
@@ -177,7 +194,7 @@ FOR EACH ROW
 BEGIN
     IF NEW.status = 'checked_in' AND OLD.status <> 'checked_in' THEN
         INSERT INTO stays (reservation_id, actual_check_in, status)
-        VALUES (NEW.reservation_id, CURRENT_DATE, 'active');
+        VALUES (NEW.reservation_id, CURRENT_TIMESTAMP, 'active');
 
         UPDATE rooms
         SET room_status = 'occupied'
@@ -186,10 +203,7 @@ BEGIN
 
     IF NEW.status = 'completed' AND OLD.status <> 'completed' THEN
         UPDATE stays
-        SET actual_check_out = COALESCE(
-                actual_check_out,
-                DATE_ADD(actual_check_in, INTERVAL 1 DAY)
-            ),
+        SET actual_check_out = COALESCE(actual_check_out, CURRENT_TIMESTAMP),
             status = 'completed'
         WHERE reservation_id = NEW.reservation_id;
 
@@ -359,10 +373,15 @@ BEGIN
     DECLARE v_priced_nights INT DEFAULT 0;
     DECLARE v_expected_nights INT DEFAULT 0;
 
+    -- Faturalama gece üzerinden yapılır: giriş/çıkış anlarının yalnızca tarihleri
+    -- kullanılır. Aynı gün içinde çıkış yapılsa da en az bir gece ücretlendirilir.
     SELECT
         rm.room_type_id,
-        st.actual_check_in,
-        COALESCE(st.actual_check_out, res.check_out_date)
+        DATE(st.actual_check_in),
+        GREATEST(
+            DATE(COALESCE(st.actual_check_out, res.check_out_date)),
+            DATE_ADD(DATE(st.actual_check_in), INTERVAL 1 DAY)
+        )
     INTO v_room_type_id, v_check_in, v_check_out
     FROM stays AS st
     JOIN reservations AS res ON res.reservation_id = st.reservation_id
@@ -512,10 +531,7 @@ BEGIN
     END IF;
 
     UPDATE stays
-    SET actual_check_out = GREATEST(
-            CURRENT_DATE,
-            DATE_ADD(actual_check_in, INTERVAL 1 DAY)
-        )
+    SET actual_check_out = CURRENT_TIMESTAMP
     WHERE stay_id = v_stay_id;
 
     CALL sp_calculate_stay_total(v_stay_id, p_total);
@@ -543,6 +559,7 @@ SELECT
     res.status AS reservation_status,
     res.check_in_date,
     res.check_out_date,
+    res.guest_count,
     g.guest_id,
     g.first_name,
     g.last_name,

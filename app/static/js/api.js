@@ -51,6 +51,7 @@ const Api = (() => {
     "Stay not found.": "Konaklama bulunamadı.",
     "Guest not found.": "Misafir bulunamadı.",
     "Room not found.": "Oda bulunamadı.",
+    "Guest count exceeds the room capacity.": "Kişi sayısı bu odanın kapasitesini aşıyor.",
 
     // Yönetim ekranları
     "Season price date ranges cannot overlap for a room type.":
@@ -206,6 +207,7 @@ const Fmt = (() => {
         ? new Date(value).toLocaleString("tr-TR", {
             day: "numeric",
             month: "short",
+            year: "numeric",
             hour: "2-digit",
             minute: "2-digit",
           })

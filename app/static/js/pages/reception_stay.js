@@ -41,7 +41,7 @@
       ${UI.keyTag(data.room_number)}
       <div>
         <h1>${UI.esc(data.guest_name)}</h1>
-        <span class="muted">${UI.esc(data.room_type)}, ${Fmt.date(stay.actual_check_in)} girişli</span>
+        <span class="muted">${UI.esc(data.room_type)}, ${UI.esc(data.guest_count)} kişi, giriş ${Fmt.dateTime(stay.actual_check_in)}</span>
       </div>
       ${UI.badge(data.status, Labels.reservation)}`;
 
@@ -55,12 +55,15 @@
     document.getElementById("bill-total").textContent = Fmt.money(total);
     document.getElementById("bill-note").textContent = active
       ? `Oda ücreti planlanan çıkış tarihine (${Fmt.date(data.check_out_date)}) göre hesaplanır.`
-      : `Konaklama ${Fmt.date(stay.actual_check_out)} tarihinde kapandı.`;
+      : `Konaklama ${Fmt.dateTime(stay.actual_check_out)} itibarıyla kapandı.`;
 
     document.getElementById("details").innerHTML = `
       <dt>Rezervasyon no</dt><dd>${UI.esc(data.reservation_id)}</dd>
       <dt>Planlanan giriş</dt><dd>${Fmt.date(data.check_in_date)}</dd>
       <dt>Planlanan çıkış</dt><dd>${Fmt.date(data.check_out_date)}</dd>
+      <dt>Kişi sayısı</dt><dd>${UI.esc(data.guest_count)}</dd>
+      <dt>Gerçek giriş</dt><dd>${Fmt.dateTime(stay.actual_check_in)}</dd>
+      <dt>Gerçek çıkış</dt><dd>${stay.actual_check_out ? Fmt.dateTime(stay.actual_check_out) : "-"}</dd>
       <dt>Özel istek</dt><dd>${UI.esc(data.special_requests || "-")}</dd>`;
 
     const payments = stay.payments || [];

@@ -25,7 +25,8 @@
     const nights = Math.round(
       (Fmt.parseDate(row.check_out_date) - Fmt.parseDate(row.check_in_date)) / 86400000
     );
-    return `${Fmt.shortDate(row.check_in_date)} – ${Fmt.shortDate(row.check_out_date)}, ${Fmt.nights(nights)}`;
+    const guests = row.guest_count ? `, ${row.guest_count} kişi` : "";
+    return `${Fmt.shortDate(row.check_in_date)} – ${Fmt.shortDate(row.check_out_date)}, ${Fmt.nights(nights)}${guests}`;
   }
 
   function emptyRow(message) {
@@ -93,8 +94,8 @@
     return `
       <tr data-reservation="${row.reservation_id}">
         <td>${UI.keyTag(row.room_number)}</td>
-        <td>${UI.esc(guestName(row))}<br><span class="muted">${UI.esc(row.room_type)}</span></td>
-        <td>${Fmt.date(row.check_in_date)}</td>
+        <td>${UI.esc(guestName(row))}<br><span class="muted">${UI.esc(row.room_type)}, ${UI.esc(row.guest_count)} kişi</span></td>
+        <td>${row.stay ? Fmt.dateTime(row.stay.actual_check_in) : Fmt.date(row.check_in_date)}</td>
         <td>${Fmt.date(row.check_out_date)}</td>
         <td class="actions-cell">
           <div class="actions">

@@ -143,24 +143,40 @@ INSERT INTO staff (staff_id, user_id, first_name, last_name, job_title, hired_at
 -- son 10 aya yayılır (her ay için aylık rapor verisi olsun diye). Her 11. kayıt iptal.
 -- Aynı dönemde her oda bir kez kullanıldığı için çakışma yoktur.
 -- ---------------------------------------------------------------------
-INSERT INTO reservations (guest_id, room_id, check_in_date, check_out_date, status)
+-- Kişi sayısı 1-3 arasında dağıtılır ve oda kapasitesini aşmaz. Kapasite için
+-- rooms/room_types tablolarına bakmak gerekir; ancak rezervasyon tetikleyicisi oda
+-- satırını kilitlediğinden (FOR UPDATE) aynı INSERT içinde rooms okunamaz (hata 1442).
+-- Bu yüzden satırlar önce geçici bir tabloda hazırlanır.
+CREATE TEMPORARY TABLE seed_reservations AS
 WITH RECURSIVE reservation_numbers (n) AS (
     SELECT 1
     UNION ALL
     SELECT n + 1 FROM reservation_numbers WHERE n < 200
 )
 SELECT
-    MOD(n - 1, 50) + 1,
-    MOD(n - 1, 20) + 1,
-    DATE_SUB(CURRENT_DATE, INTERVAL (300 - FLOOR((n - 1) / 20) * 30) DAY),
+    n,
+    MOD(n - 1, 50) + 1 AS guest_id,
+    r.room_id,
+    DATE_SUB(CURRENT_DATE, INTERVAL (300 - FLOOR((n - 1) / 20) * 30) DAY) AS check_in_date,
     DATE_ADD(
         DATE_SUB(CURRENT_DATE, INTERVAL (300 - FLOOR((n - 1) / 20) * 30) DAY),
         INTERVAL (1 + MOD(n, 4)) DAY
-    ),
-    IF(MOD(n, 11) = 0, 'cancelled', 'completed')
-FROM reservation_numbers;
+    ) AS check_out_date,
+    LEAST(1 + MOD(n, 3), rt.capacity) AS guest_count,
+    IF(MOD(n, 11) = 0, 'cancelled', 'completed') AS status
+FROM reservation_numbers
+JOIN rooms AS r ON r.room_id = MOD(n - 1, 20) + 1
+JOIN room_types AS rt ON rt.room_type_id = r.room_type_id;
+
+INSERT INTO reservations (guest_id, room_id, check_in_date, check_out_date, guest_count, status)
+SELECT guest_id, room_id, check_in_date, check_out_date, guest_count, status
+FROM seed_reservations
+ORDER BY n;
+
+DROP TEMPORARY TABLE seed_reservations;
 
 -- Tamamlanan rezervasyonların konaklamaları (tutar aşağıda hesaplanır).
+-- Giriş öğleden sonra, çıkış öğleden önce yapılmış gibi saatlerle kaydedilir.
 INSERT INTO stays (
     reservation_id, checked_in_by_staff_id, checked_out_by_staff_id,
     actual_check_in, actual_check_out, status, total_amount
@@ -169,8 +185,8 @@ SELECT
     reservation_id,
     1 + MOD(reservation_id, 2),
     2 - MOD(reservation_id, 2),
-    check_in_date,
-    check_out_date,
+    TIMESTAMP(check_in_date, MAKETIME(13 + MOD(reservation_id, 5), MOD(reservation_id * 7, 60), 0)),
+    TIMESTAMP(check_out_date, MAKETIME(9 + MOD(reservation_id, 3), MOD(reservation_id * 11, 60), 0)),
     'completed',
     0.00
 FROM reservations
@@ -180,14 +196,14 @@ WHERE status = 'completed';
 INSERT INTO stay_services (stay_id, service_id, quantity, unit_price, added_by_staff_id, added_at)
 SELECT st.stay_id, es.service_id,
        DATEDIFF(st.actual_check_out, st.actual_check_in),
-       es.unit_price, 1, TIMESTAMP(st.actual_check_in, '09:00:00')
+       es.unit_price, 1, TIMESTAMP(DATE(st.actual_check_in), '09:00:00')
 FROM stays AS st
 JOIN extra_services AS es ON es.service_name = 'Kahvaltı'
 WHERE MOD(st.stay_id, 3) = 0;
 
 INSERT INTO stay_services (stay_id, service_id, quantity, unit_price, added_by_staff_id, added_at)
 SELECT st.stay_id, es.service_id, 1, es.unit_price, 2,
-       TIMESTAMP(st.actual_check_in, '16:00:00')
+       TIMESTAMP(DATE(st.actual_check_in), '16:00:00')
 FROM stays AS st
 JOIN extra_services AS es ON es.service_name = 'Spa'
 WHERE MOD(st.stay_id, 5) = 0;
@@ -195,14 +211,14 @@ WHERE MOD(st.stay_id, 5) = 0;
 INSERT INTO stay_services (stay_id, service_id, quantity, unit_price, added_by_staff_id, added_at)
 SELECT st.stay_id, es.service_id,
        DATEDIFF(st.actual_check_out, st.actual_check_in),
-       es.unit_price, 1, TIMESTAMP(st.actual_check_in, '14:00:00')
+       es.unit_price, 1, TIMESTAMP(DATE(st.actual_check_in), '14:00:00')
 FROM stays AS st
 JOIN extra_services AS es ON es.service_name = 'Otopark'
 WHERE MOD(st.stay_id, 4) = 0;
 
 INSERT INTO stay_services (stay_id, service_id, quantity, unit_price, added_by_staff_id, added_at)
 SELECT st.stay_id, es.service_id, 1, es.unit_price, 2,
-       TIMESTAMP(st.actual_check_in, '21:00:00')
+       TIMESTAMP(DATE(st.actual_check_in), '21:00:00')
 FROM stays AS st
 JOIN extra_services AS es ON es.service_name = 'Oda Servisi'
 WHERE MOD(st.stay_id, 7) = 0;
@@ -223,8 +239,8 @@ JOIN (
     ) AS nights ON nights.k < DATEDIFF(st2.actual_check_out, st2.actual_check_in)
     JOIN seasonal_prices AS sp
         ON sp.room_type_id = r.room_type_id
-       AND DATE_ADD(st2.actual_check_in, INTERVAL nights.k DAY) >= sp.valid_from
-       AND DATE_ADD(st2.actual_check_in, INTERVAL nights.k DAY) < sp.valid_to
+       AND DATE_ADD(DATE(st2.actual_check_in), INTERVAL nights.k DAY) >= sp.valid_from
+       AND DATE_ADD(DATE(st2.actual_check_in), INTERVAL nights.k DAY) < sp.valid_to
     WHERE st2.status = 'completed'
     GROUP BY st2.stay_id
 ) AS room_totals ON room_totals.stay_id = st.stay_id
@@ -241,7 +257,7 @@ SELECT
     total_amount,
     IF(MOD(stay_id, 2) = 0, 'card', 'cash'),
     'paid',
-    TIMESTAMP(actual_check_out, '11:30:00')
+    actual_check_out
 FROM stays
 WHERE status = 'completed';
 
@@ -271,28 +287,28 @@ WHERE res.status = 'completed';
 --   oda 202: ileri tarihli onaylı
 -- ---------------------------------------------------------------------
 INSERT INTO reservations (
-    guest_id, room_id, created_by_user_id, check_in_date, check_out_date, status
+    guest_id, room_id, created_by_user_id, check_in_date, check_out_date, guest_count, status
 ) VALUES
-    (3, 1,  NULL, DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY), CURRENT_DATE, 'checked_in'),
-    (4, 2,  NULL, DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY), DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY), 'checked_in'),
-    (5, 11, NULL, DATE_SUB(CURRENT_DATE, INTERVAL 3 DAY), DATE_ADD(CURRENT_DATE, INTERVAL 1 DAY), 'checked_in'),
-    (6, 3,  NULL, CURRENT_DATE, DATE_ADD(CURRENT_DATE, INTERVAL 3 DAY), 'confirmed'),
-    (7, 4,  NULL, CURRENT_DATE, DATE_ADD(CURRENT_DATE, INTERVAL 1 DAY), 'confirmed'),
-    (1, 5,  3,    DATE_ADD(CURRENT_DATE, INTERVAL 5 DAY),  DATE_ADD(CURRENT_DATE, INTERVAL 8 DAY),  'pending'),
-    (1, 6,  3,    DATE_ADD(CURRENT_DATE, INTERVAL 16 DAY), DATE_ADD(CURRENT_DATE, INTERVAL 20 DAY), 'confirmed'),
-    (2, 7,  4,    DATE_ADD(CURRENT_DATE, INTERVAL 3 DAY),  DATE_ADD(CURRENT_DATE, INTERVAL 6 DAY),  'cancelled'),
-    (2, 1,  4,    DATE_ADD(CURRENT_DATE, INTERVAL 7 DAY),  DATE_ADD(CURRENT_DATE, INTERVAL 9 DAY),  'confirmed'),
-    (8, 12, NULL, DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY),  DATE_ADD(CURRENT_DATE, INTERVAL 4 DAY),  'confirmed');
+    (3, 1,  NULL, DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY), CURRENT_DATE, 2, 'checked_in'),
+    (4, 2,  NULL, DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY), DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY), 2, 'checked_in'),
+    (5, 11, NULL, DATE_SUB(CURRENT_DATE, INTERVAL 3 DAY), DATE_ADD(CURRENT_DATE, INTERVAL 1 DAY), 1, 'checked_in'),
+    (6, 3,  NULL, CURRENT_DATE, DATE_ADD(CURRENT_DATE, INTERVAL 3 DAY), 3, 'confirmed'),
+    (7, 4,  NULL, CURRENT_DATE, DATE_ADD(CURRENT_DATE, INTERVAL 1 DAY), 1, 'confirmed'),
+    (1, 5,  3,    DATE_ADD(CURRENT_DATE, INTERVAL 5 DAY),  DATE_ADD(CURRENT_DATE, INTERVAL 8 DAY),  4, 'pending'),
+    (1, 6,  3,    DATE_ADD(CURRENT_DATE, INTERVAL 16 DAY), DATE_ADD(CURRENT_DATE, INTERVAL 20 DAY), 2, 'confirmed'),
+    (2, 7,  4,    DATE_ADD(CURRENT_DATE, INTERVAL 3 DAY),  DATE_ADD(CURRENT_DATE, INTERVAL 6 DAY),  2, 'cancelled'),
+    (2, 1,  4,    DATE_ADD(CURRENT_DATE, INTERVAL 7 DAY),  DATE_ADD(CURRENT_DATE, INTERVAL 9 DAY),  2, 'confirmed'),
+    (8, 12, NULL, DATE_ADD(CURRENT_DATE, INTERVAL 2 DAY),  DATE_ADD(CURRENT_DATE, INTERVAL 4 DAY),  2, 'confirmed');
 
 -- Otelde kalan misafirlerin açık konaklamaları.
 INSERT INTO stays (reservation_id, checked_in_by_staff_id, actual_check_in, status)
-SELECT reservation_id, 1, check_in_date, 'active'
+SELECT reservation_id, 1, TIMESTAMP(check_in_date, '15:10:00'), 'active'
 FROM reservations
 WHERE status = 'checked_in';
 
 INSERT INTO stay_services (stay_id, service_id, quantity, unit_price, added_by_staff_id, added_at)
 SELECT st.stay_id, es.service_id, x.quantity, es.unit_price, 1,
-       TIMESTAMP(st.actual_check_in, '10:00:00')
+       TIMESTAMP(DATE(st.actual_check_in), '10:00:00')
 FROM stays AS st
 JOIN reservations AS res ON res.reservation_id = st.reservation_id
 JOIN rooms AS r ON r.room_id = res.room_id

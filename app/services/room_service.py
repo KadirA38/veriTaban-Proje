@@ -9,13 +9,19 @@ class RoomService:
         self.rooms = room_repository or RoomRepository()
         self.seasonal_prices = SeasonalPriceRepository()
 
-    def find_available_rooms(self, check_in_date, check_out_date, room_type_id=None):
+    def find_available_rooms(
+        self, check_in_date, check_out_date, room_type_id=None, guest_count=None
+    ):
         """Boş odalar (sp_find_available_rooms) ve her biri için konaklama tutarı.
+
+        guest_count verilirse kapasitesi yetmeyen odalar listeden çıkarılır.
 
         Tutar yalnızca bilgi amaçlıdır: her gece kendi sezon fiyatıyla toplanır.
         Faturadaki kesin tutarı check-out sırasında sp_calculate_stay_total hesaplar.
         """
         rooms = self.rooms.find_available(check_in_date, check_out_date, room_type_id)
+        if guest_count is not None:
+            rooms = [room for room in rooms if int(room["capacity"]) >= guest_count]
         nights = (check_out_date - check_in_date).days
         quotes = self.price_quotes(check_in_date, check_out_date)
         return [

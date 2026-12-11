@@ -6,7 +6,7 @@ Bu adımların gerçek davranışı MySQL üzerinde Postman koleksiyonuyla test 
 """
 
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from unittest.mock import patch
 
@@ -78,7 +78,8 @@ class FrontDeskTestCase(ApiTestCase):
             Stay(
                 stay_id=1,
                 reservation_id=2,
-                actual_check_in=TODAY - timedelta(days=1),
+                actual_check_in=datetime.combine(TODAY - timedelta(days=1), datetime.min.time())
+                + timedelta(hours=15),
                 status="active",
             )
         )

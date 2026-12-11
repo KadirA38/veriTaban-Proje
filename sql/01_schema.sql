@@ -109,6 +109,7 @@ CREATE TABLE IF NOT EXISTS reservations (
     created_by_user_id BIGINT UNSIGNED NULL,
     check_in_date DATE NOT NULL,
     check_out_date DATE NOT NULL,
+    guest_count TINYINT UNSIGNED NOT NULL DEFAULT 1,
     status ENUM('pending', 'confirmed', 'checked_in', 'completed', 'cancelled')
         NOT NULL DEFAULT 'pending',
     special_requests VARCHAR(1000) NULL,
@@ -128,7 +129,9 @@ CREATE TABLE IF NOT EXISTS reservations (
     CONSTRAINT fk_reservations_created_by
         FOREIGN KEY (created_by_user_id) REFERENCES users (user_id)
         ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT chk_reservations_dates CHECK (check_out_date > check_in_date)
+    CONSTRAINT chk_reservations_dates CHECK (check_out_date > check_in_date),
+    -- Üst sınır oda tipinin kapasitesidir; o kontrol tetikleyicidedir.
+    CONSTRAINT chk_reservations_guest_count CHECK (guest_count BETWEEN 1 AND 20)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS stays (
@@ -136,8 +139,9 @@ CREATE TABLE IF NOT EXISTS stays (
     reservation_id BIGINT UNSIGNED NOT NULL,
     checked_in_by_staff_id BIGINT UNSIGNED NULL,
     checked_out_by_staff_id BIGINT UNSIGNED NULL,
-    actual_check_in DATE NOT NULL,
-    actual_check_out DATE NULL,
+    -- Gerçek giriş/çıkış anı (tarih + saat). Faturalama gece sayısı üzerinden yapılır.
+    actual_check_in DATETIME NOT NULL,
+    actual_check_out DATETIME NULL,
     status ENUM('active', 'completed') NOT NULL DEFAULT 'active',
     total_amount DECIMAL(12, 2) NOT NULL DEFAULT 0.00,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -155,7 +159,7 @@ CREATE TABLE IF NOT EXISTS stays (
         ON UPDATE CASCADE ON DELETE SET NULL,
     CONSTRAINT chk_stays_total CHECK (total_amount >= 0),
     CONSTRAINT chk_stays_actual_dates
-        CHECK (actual_check_out IS NULL OR actual_check_out > actual_check_in)
+        CHECK (actual_check_out IS NULL OR actual_check_out >= actual_check_in)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS extra_services (

@@ -19,6 +19,7 @@ class Reservation(SerializerMixin, db.Model):
     created_by_user_id = db.Column(BigId, db.ForeignKey("users.user_id"))
     check_in_date = db.Column(db.Date, nullable=False)
     check_out_date = db.Column(db.Date, nullable=False)
+    guest_count = db.Column(db.SmallInteger, nullable=False, default=1)
     status = db.Column(
         db.Enum(*RESERVATION_STATUSES, name="reservation_status"),
         nullable=False,
@@ -47,8 +48,9 @@ class Stay(SerializerMixin, db.Model):
     )
     checked_in_by_staff_id = db.Column(BigId, db.ForeignKey("staff.staff_id"))
     checked_out_by_staff_id = db.Column(BigId, db.ForeignKey("staff.staff_id"))
-    actual_check_in = db.Column(db.Date, nullable=False)
-    actual_check_out = db.Column(db.Date)
+    # Gerçek giriş/çıkış anı (tarih + saat)
+    actual_check_in = db.Column(db.DateTime, nullable=False)
+    actual_check_out = db.Column(db.DateTime)
     status = db.Column(
         db.Enum(*STAY_STATUSES, name="stay_status"), nullable=False, default="active"
     )

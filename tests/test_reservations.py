@@ -98,6 +98,34 @@ class RoomAvailabilityTests(ApiTestCase):
 
         self.assertIsNone(response.get_json()["rooms"][0]["total_price"])
 
+    def test_guest_count_filters_out_small_rooms(self):
+        rooms = [
+            AVAILABLE_ROOM,
+            {**AVAILABLE_ROOM, "room_id": 9, "room_number": "109", "capacity": 4},
+        ]
+        with patch(FIND_AVAILABLE, return_value=rooms):
+            response = self.client.get(
+                "/api/rooms/availability",
+                query_string={
+                    "check_in_date": "2026-11-10",
+                    "check_out_date": "2026-11-12",
+                    "guest_count": "3",
+                },
+            )
+
+        self.assertEqual([room["room_id"] for room in response.get_json()["rooms"]], [9])
+
+    def test_rejects_invalid_guest_count_in_search(self):
+        response = self.client.get(
+            "/api/rooms/availability",
+            query_string={
+                "check_in_date": "2026-11-10",
+                "check_out_date": "2026-11-12",
+                "guest_count": "0",
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+
     def test_rejects_too_long_search(self):
         response = self.client.get(
             "/api/rooms/availability",
@@ -206,6 +234,39 @@ class CreateReservationTests(ApiTestCase):
             "/api/reservations", data="not json", headers=self.reception_headers
         )
         self.assertEqual(response.status_code, 400)
+
+    def test_stores_guest_count(self):
+        with patch(FIND_AVAILABLE, return_value=[AVAILABLE_ROOM]):
+            response = self.client.post(
+                "/api/reservations",
+                json=self.reservation_payload(guest_count=2),
+                headers=self.reception_headers,
+            )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.get_json()["guest_count"], 2)
+
+    def test_guest_count_defaults_to_one(self):
+        with patch(FIND_AVAILABLE, return_value=[AVAILABLE_ROOM]):
+            response = self.client.post(
+                "/api/reservations",
+                json=self.reservation_payload(),
+                headers=self.reception_headers,
+            )
+        self.assertEqual(response.get_json()["guest_count"], 1)
+
+    def test_rejects_guest_count_above_room_capacity(self):
+        # Test odası Standart: kapasite 2
+        response = self.client.post(
+            "/api/reservations",
+            json=self.reservation_payload(guest_count=3),
+            headers=self.reception_headers,
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("capacity", response.get_json()["error"])
+        with self.app.app_context():
+            self.assertEqual(db.session.query(Reservation).count(), 0)
 
     def test_requires_authentication(self):
         response = self.client.post("/api/reservations", json=self.reservation_payload())

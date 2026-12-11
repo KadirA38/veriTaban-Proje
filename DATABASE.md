@@ -67,6 +67,11 @@ SQLite bellek veritabanıyla Flask sağlık uç noktası testi:
   kendisini çalıştıran `reservations` tablosunu `FOR UPDATE` ile okuyamadığı için
   — MySQL hata 1442 — eşzamanlılık oda satırı kilidiyle sağlanır.) İptal edilmiş
   rezervasyonlar çakışma hesabına dahil edilmez.
+- Rezervasyonun kişi sayısı (`guest_count`, 1-20) oda tipinin kapasitesini
+  aşamaz; bu da aynı tetikleyicilerde, oda satırı kilitlenirken denetlenir.
+- Konaklamanın gerçek giriş ve çıkış anı (`actual_check_in`, `actual_check_out`)
+  tarih ve saat olarak tutulur. Faturalama gece üzerinden yapılır: yalnızca
+  tarihler kullanılır ve aynı gün çıkışta da en az bir gece ücretlendirilir.
 - Sezon fiyatı tarihleri `[valid_from, valid_to)` aralığıdır; bir oda tipi için
   sezon aralıklarının çakışması tetikleyicide engellenir. Her gece için fiyat
   bulunamazsa toplam prosedürü açık hata verir.

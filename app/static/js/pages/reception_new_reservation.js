@@ -115,12 +115,21 @@
     const error = document.getElementById("room-error");
     const checkIn = roomForm.check_in_date.value;
     const checkOut = roomForm.check_out_date.value;
+    const guestCount = Number(roomForm.guest_count.value);
     if (!checkIn || !checkOut || checkOut <= checkIn) {
       UI.showError(error, "Geçerli bir giriş ve çıkış tarihi seçin.");
       return;
     }
+    if (!Number.isInteger(guestCount) || guestCount < 1 || guestCount > 20) {
+      UI.showError(error, "Kişi sayısı 1 ile 20 arasında olmalı.");
+      return;
+    }
     UI.showError(error, "");
-    const params = new URLSearchParams({ check_in_date: checkIn, check_out_date: checkOut });
+    const params = new URLSearchParams({
+      check_in_date: checkIn,
+      check_out_date: checkOut,
+      guest_count: guestCount,
+    });
     if (roomForm.room_type_id.value) params.set("room_type_id", roomForm.room_type_id.value);
 
     const button = roomForm.querySelector("button[type=submit]");
@@ -128,7 +137,7 @@
       const data = await UI.busy(button, () => Api.get(`/rooms/availability?${params}`));
       state.room = null;
       roomResults._rooms = data.rooms;
-      roomResults._dates = { checkIn, checkOut };
+      roomResults._dates = { checkIn, checkOut, guestCount };
       roomResults.innerHTML = data.rooms.length
         ? data.rooms
             .map(
@@ -141,7 +150,7 @@
           </label></li>`
             )
             .join("")
-        : `<li class="muted">Bu tarihlerde boş oda yok.</li>`;
+        : `<li class="muted">Bu tarihlerde bu kişi sayısına uygun boş oda yok.</li>`;
       updateSummary();
     } catch (exception) {
       UI.showError(error, exception.message);
@@ -165,7 +174,8 @@
     const price = state.room.total_price === null ? "" : `, tahmini ${Fmt.money(state.room.total_price)}`;
     summary.textContent =
       `${state.guest.label}: oda ${state.room.room_number} (${state.room.type_name}), ` +
-      `${Fmt.date(state.room.checkIn)} – ${Fmt.date(state.room.checkOut)}, ${Fmt.nights(state.room.nights)}${price}.`;
+      `${Fmt.date(state.room.checkIn)} – ${Fmt.date(state.room.checkOut)}, ${Fmt.nights(state.room.nights)}, ` +
+      `${state.room.guestCount} kişi${price}.`;
   }
 
   reservationForm.addEventListener("submit", async (event) => {
@@ -184,6 +194,7 @@
       room_id: state.room.room_id,
       check_in_date: state.room.checkIn,
       check_out_date: state.room.checkOut,
+      guest_count: state.room.guestCount,
     };
     if (state.guest.isNew) {
       const details = newGuestDetails();

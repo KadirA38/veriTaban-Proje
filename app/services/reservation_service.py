@@ -59,6 +59,7 @@ class ReservationService:
         guest_details=None,
         special_requests=None,
         created_by_user_id=None,
+        guest_count=1,
     ):
         """Rezervasyonu 'pending' olarak oluşturur.
 
@@ -66,8 +67,12 @@ class ReservationService:
         Asıl çakışma kontrolü veritabanı tetikleyicisindedir; buradaki ön kontrol
         kullanıcıya anlaşılır bir hata vermek içindir.
         """
-        if self.rooms.get(room_id) is None:
+        room = self.rooms.get(room_id)
+        if room is None:
             raise NotFoundError("Room not found.")
+        # Aynı kural veritabanı tetikleyicisinde de vardır; burada erken ve net hata verilir.
+        if guest_count > room.room_type.capacity:
+            raise ApiError("Guest count exceeds the room capacity.")
 
         guest = self._resolve_guest(guest_id, guest_details)
 
@@ -81,6 +86,7 @@ class ReservationService:
                 created_by_user_id=created_by_user_id,
                 check_in_date=check_in_date,
                 check_out_date=check_out_date,
+                guest_count=guest_count,
                 special_requests=special_requests,
                 status="pending",
             )

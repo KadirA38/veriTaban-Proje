@@ -1,7 +1,7 @@
 /*
  * Boş oda arama ve misafir rezervasyonu.
  *
- * Arama kriterleri adres çubuğunda tutulur (?giris=&cikis=&tip=). Böylece giriş
+ * Arama kriterleri adres çubuğunda tutulur (?giris=&cikis=&kisi=&tip=). Böylece giriş
  * yapmamış kullanıcı "Rezerve et" deyip giriş yaptıktan sonra aynı aramaya,
  * seçtiği odanın formu açık şekilde geri döner (&oda=).
  */
@@ -26,16 +26,22 @@
     if (checkIn < today) checkIn = today;
     let checkOut = params.get("cikis") || Fmt.addDays(checkIn, 1);
     if (checkOut <= checkIn) checkOut = Fmt.addDays(checkIn, 1);
+    const guests = Number(params.get("kisi"));
     return {
       checkIn,
       checkOut,
+      guestCount: Number.isInteger(guests) && guests >= 1 && guests <= 5 ? String(guests) : "2",
       roomTypeId: params.get("tip") || "",
       roomId: params.get("oda"),
     };
   }
 
   function writeQuery(criteria, roomId) {
-    const params = new URLSearchParams({ giris: criteria.checkIn, cikis: criteria.checkOut });
+    const params = new URLSearchParams({
+      giris: criteria.checkIn,
+      cikis: criteria.checkOut,
+      kisi: criteria.guestCount,
+    });
     if (criteria.roomTypeId) params.set("tip", criteria.roomTypeId);
     if (roomId) params.set("oda", roomId);
     window.history.replaceState(null, "", `/?${params}`);
@@ -45,6 +51,7 @@
     return {
       checkIn: form.check_in_date.value,
       checkOut: form.check_out_date.value,
+      guestCount: form.guest_count.value,
       roomTypeId: form.room_type_id.value,
     };
   }
@@ -118,6 +125,7 @@
     const params = new URLSearchParams({
       check_in_date: criteria.checkIn,
       check_out_date: criteria.checkOut,
+      guest_count: criteria.guestCount,
     });
     if (criteria.roomTypeId) params.set("room_type_id", criteria.roomTypeId);
 
@@ -127,7 +135,7 @@
       results.innerHTML = data.rooms.map(roomRow).join("");
       results.hidden = data.rooms.length === 0;
       empty.hidden = data.rooms.length !== 0;
-      count.textContent = `${Fmt.shortDate(criteria.checkIn)} – ${Fmt.date(criteria.checkOut)}, ${data.rooms.length} oda`;
+      count.textContent = `${Fmt.shortDate(criteria.checkIn)} – ${Fmt.date(criteria.checkOut)}, ${criteria.guestCount} kişi, ${data.rooms.length} oda`;
     } catch (exception) {
       results.innerHTML = "";
       count.textContent = "";
@@ -152,7 +160,7 @@
     expand.className = "expand";
     expand.innerHTML = `
       <form class="booking-form" novalidate>
-        <p><strong>${Fmt.date(criteria.checkIn)} – ${Fmt.date(criteria.checkOut)}</strong> tarihleri için
+        <p><strong>${Fmt.date(criteria.checkIn)} – ${Fmt.date(criteria.checkOut)}, ${UI.esc(criteria.guestCount)} kişi</strong> için
         rezervasyon talebi oluşturulacak. Resepsiyon onayladığında durum "Onaylandı" olur.</p>
         <div class="form-error" role="alert" hidden></div>
         <div class="field">
@@ -182,6 +190,7 @@
         room_id: Number(roomId),
         check_in_date: criteria.checkIn,
         check_out_date: criteria.checkOut,
+        guest_count: Number(criteria.guestCount),
       };
       const special = bookingForm.special_requests.value.trim();
       if (special) body.special_requests = special;
@@ -237,6 +246,7 @@
     form.check_in_date.value = query.checkIn;
     form.check_out_date.min = Fmt.addDays(query.checkIn, 1);
     form.check_out_date.value = query.checkOut;
+    form.guest_count.value = query.guestCount;
     await loadRoomTypes(query.roomTypeId);
     await search();
     if (query.roomId && role === "guest") openBookingForm(query.roomId);

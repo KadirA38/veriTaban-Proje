@@ -33,6 +33,7 @@
           <ul class="facts">
             <li>${UI.esc(reservation.room_type)}</li>
             <li>${Fmt.nights(reservation.nights)}</li>
+            <li>${UI.esc(reservation.guest_count)} kişi</li>
             <li>${UI.badge(reservation.status, Labels.reservation)}</li>
             ${special}
           </ul>
@@ -61,6 +62,7 @@
             <li>${Fmt.nights(reservation.nights)}</li>
           </ul>
           <ul class="stay-lines">
+            <li>Giriş ${Fmt.dateTime(stay.actual_check_in)}, çıkış ${Fmt.dateTime(stay.actual_check_out)}</li>
             ${services ? `<li>Ek hizmetler: ${services}</li>` : ""}
             ${payments ? `<li>${UI.esc(payments)}</li>` : ""}
           </ul>
