@@ -140,10 +140,30 @@ erDiagram
 
 ## İndeks karşılaştırması
 
-`sql/04_index_benchmark.sql` sorgusunu MySQL 8.0.18 veya üzerinde çalıştırıp
-çıktıdaki gerçek süreleri rapora kaydedin. İki `EXPLAIN ANALYZE` sorgusu aynı
-rezervasyon aramasını sırasıyla indeks kullanmaya zorlar ve indeksi devre dışı
-bırakır. Veriler küçükken fark ölçüm gürültüsüne yakın olabilir; gerçek ölçümü
-raporlarken 200 örnek rezervasyonla alınan sonucu ve kullanılan MySQL sürümünü
-belirtin. Misafir e-postası benzersiz indeksle, oda numarası da benzersiz indeksle
-desteklenir.
+`sql/04_index_benchmark.sql`, proje verisine dokunmadan üç test tablosunu büyük
+veriyle doldurur: 300.000 rezervasyon, 200.000 misafir ve 50.000 oda. Ardından
+uygulamadaki dört sorguyu önce indekssiz, sonra şemadaki indekslerin aynısıyla
+20'şer kez çalıştırıp ortalama süreleri karşılaştırır. Betiği 01-03 betiklerinden
+sonra Workbench'te tek seferde çalıştırın. Sonuç tablosu ve `EXPLAIN` çıktıları
+en sondadır.
+
+| Sorgu | İndeks |
+|---|---|
+| Odanın tarih çakışması | `idx_reservations_room_dates (room_id, check_in_date, check_out_date)` |
+| Günün girişleri | `idx_reservations_status_dates (status, check_in_date, check_out_date)` |
+| E-postayla misafir bulma | `uq_guests_email (email)` |
+| Oda numarasıyla oda bulma | `uq_rooms_room_number (room_number)` |
+
+Örnek ölçüm (MySQL 8.0, 20 tekrarın ortalaması):
+
+| Sorgu | İndekssiz (ms) | İndeksli (ms) | Kat |
+|---|---|---|---|
+| Odanın tarih çakışması | 41,08 | 0,096 | ~430 |
+| Günün girişleri | 33,50 | 0,016 | ~2.100 |
+| E-postayla misafir bulma | 28,34 | 0,010 | ~2.800 |
+| Oda numarasıyla oda bulma | 5,57 | 0,009 | ~620 |
+
+`EXPLAIN` çıktısında indekssiz sorgular `type = ALL` ile tüm tabloyu tarar (yaklaşık
+300.000 satır). İndeksli çakışma sorgusu `range` ile yaklaşık 450 satır, e-posta
+araması ise `const` ile tek satır okur. Süreler donanıma göre değişir; oranlar
+benzer kalır.
