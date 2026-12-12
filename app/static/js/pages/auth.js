@@ -49,14 +49,6 @@
         UI.showError(error, exception.message);
       }
     });
-
-    document.querySelectorAll(".demo-fill").forEach((button) => {
-      button.addEventListener("click", () => {
-        loginForm.email.value = button.dataset.email;
-        loginForm.password.value = button.dataset.password;
-        loginForm.querySelector("button[type=submit]").focus();
-      });
-    });
   }
 
   // --- Kayıt ---------------------------------------------------------------------

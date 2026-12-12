@@ -2,7 +2,7 @@
 {% block title %}Giriş yap{% endblock %}
 
 {% block content %}
-<div class="auth-layout">
+<div class="auth-center">
   <section class="panel narrow">
     <h1>Giriş yap</h1>
     <p class="muted">Rezervasyonlarınızı görmek ve yeni rezervasyon yapmak için giriş yapın.</p>
@@ -23,17 +23,6 @@
       </div>
     </form>
   </section>
-
-  {# Ders projesi teslimi ve demo videosu için hazır hesaplar (sql/03_seed.sql). #}
-  <aside class="demo-accounts" aria-labelledby="demo-title">
-    <h2 id="demo-title">Deneme hesapları</h2>
-    <p class="muted">Seed verisiyle gelen hesaplar. Tıklayınca form dolar.</p>
-    <ul>
-      <li><button type="button" class="demo-fill" data-email="misafir01@example.com" data-password="Misafir123!">Misafir</button> misafir01@example.com</li>
-      <li><button type="button" class="demo-fill" data-email="resepsiyon@otel.com" data-password="Resepsiyon123!">Resepsiyon</button> resepsiyon@otel.com</li>
-      <li><button type="button" class="demo-fill" data-email="admin@otel.com" data-password="Admin123!">Yönetici</button> admin@otel.com</li>
-    </ul>
-  </aside>
 </div>
 {% endblock %}
 
