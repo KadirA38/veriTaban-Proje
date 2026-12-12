@@ -9,7 +9,7 @@ Proje iki katmanda test edilir:
 
 Dosyalar `postman/` klasöründedir:
 
-- `KiyiOtel.postman_collection.json`: 6 klasör, 60 istek, 108 kontrol
+- `KiyiOtel.postman_collection.json`: 6 klasör, 61 istek, 112 kontrol
 - `KiyiOtel.postman_environment.json`: adres ve seed verisindeki demo hesaplar
 
 ### Çalıştırma
@@ -67,9 +67,9 @@ npx newman run postman/KiyiOtel.postman_collection.json -e postman/KiyiOtel.post
 | T34 | Ödeme logları (TRIGGER) | Yönetici | `GET /admin/logs?entity=payments&limit=5` | 200, ödeme tetikleyiciyle işlem loguna yazılmıştır |
 | T35 | Çakışma: aynı odaya kesişen tarihlerle rezervasyon | Resepsiyon | `POST /reservations` | 409, aynı oda kesişen tarihlerde iki kez rezerve edilemez |
 | T36 | Kapasite aşımı | Resepsiyon | `POST /reservations` | 400, kişi sayısı oda kapasitesini aşamaz |
-| T37 | ROLLBACK 6: check-out başarısız | Resepsiyon | `POST /reservations/rbReservationId/check-out` | 409, check-out ortasında hata: işlem geri alınır |
-| T38 | ROLLBACK 7: hiçbir değişiklik kalıcı olmadı | Resepsiyon | `GET /reservations/rbReservationId` | ROLLBACK doğrulandı: rezervasyon, konaklama ve ödeme değişmedi |
-| T39 | ROLLBACK 9: check-out artık başarılı | Resepsiyon | `POST /reservations/rbReservationId/check-out` | 200, fiyat eklendikten sonra aynı işlem başarıyla tamamlanır |
+| T37 | ROLLBACK 7: check-out başarısız | Resepsiyon | `POST /reservations/rbReservationId/check-out` | 409, check-out ortasında hata: işlem geri alınır |
+| T38 | ROLLBACK 8: hiçbir değişiklik kalıcı olmadı | Resepsiyon | `GET /reservations/rbReservationId` | ROLLBACK doğrulandı: rezervasyon, konaklama ve ödeme değişmedi |
+| T39 | ROLLBACK 10: check-out artık başarılı | Resepsiyon | `POST /reservations/rbReservationId/check-out` | 200, fiyat geri eklendikten sonra aynı işlem başarıyla tamamlanır |
 
 Bunlar dışındaki istekler, senaryoların ihtiyaç duyduğu verileri hazırlar (giriş, boş oda bulma, onay vb.).
 
@@ -79,13 +79,15 @@ Bunlar dışındaki istekler, senaryoların ihtiyaç duyduğu verileri hazırlar
 
 **Kapasite (T36).** Tek kişilik odaya 3 kişilik rezervasyon reddedilir. Aynı kural tetikleyicide de vardır.
 
-**Transaction ve ROLLBACK (T37–T39).** Sezon fiyatı tanımlanmamış bir oda tipi ve oda oluşturulur. Bu odaya bugün için rezervasyon yapılır, onaylanır ve check-in yapılır. `sp_check_out` sırasıyla şunları yapar:
+**Transaction ve ROLLBACK (T37–T39).** Bugün boş olan mevcut bir oda seçilir ve bu odanın oda tipinin bugünü kapsayan sezon fiyatı geçici olarak silinir. Odaya bugün için rezervasyon yapılır, onaylanır ve check-in yapılır. `sp_check_out` sırasıyla şunları yapar:
 
 1. Konaklamanın çıkış zamanını yazar.
 2. Toplam tutarı hesaplar. Bu adımda fiyat bulunamaz ve hata oluşur.
 3. Hata yakalayıcı `ROLLBACK` yapar.
 
-Sonraki istek (T38), çıkış zamanının yazılmadığını, konaklamanın hâlâ açık olduğunu, rezervasyonun `checked_in` kaldığını ve ödeme kaydı oluşmadığını doğrular. Eksik fiyat eklendikten sonra aynı işlem başarıyla tamamlanır (T39).
+Sonraki istek (T38), çıkış zamanının yazılmadığını, konaklamanın hâlâ açık olduğunu, rezervasyonun `checked_in` kaldığını ve ödeme kaydı oluşmadığını doğrular. Sezon fiyatı aynı değerlerle geri eklendikten sonra aynı işlem başarıyla tamamlanır (T39). Senaryo yeni oda veya oda tipi oluşturmaz.
+
+Postman testleri veritabanına test kayıtları (test misafirleri, rezervasyonlar, ödemeler) ekler. Demo veya ekran görüntüsü öncesinde veritabanını `01`-`03` betikleriyle yeniden kurmak temiz bir başlangıç sağlar.
 
 **Tetikleyiciler (T19, T24, T25, T32, T34):**
 - Check-in konaklama kaydını açar ve odayı dolu yapar.

@@ -2447,9 +2447,57 @@
           ]
         },
         {
-          "name": "ROLLBACK 1: fiyatı olmayan test oda tipi",
+          "name": "ROLLBACK 1: bugün boş bir oda seç",
           "request": {
-            "method": "POST",
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/rooms/availability?check_in_date={{today}}&check_out_date={{tomorrow}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "rooms",
+                "availability"
+              ],
+              "query": [
+                {
+                  "key": "check_in_date",
+                  "value": "{{today}}"
+                },
+                {
+                  "key": "check_out_date",
+                  "value": "{{tomorrow}}"
+                }
+              ]
+            },
+            "description": "Senaryo yeni oda veya oda tipi oluşturmaz; mevcut bir odayı kullanır."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const room = pm.response.json().rooms[0];",
+                  "pm.test(\"Bugün boş oda var\", () => pm.expect(room).to.be.an(\"object\"));",
+                  "pm.environment.set(\"rbRoomId\", room.room_id);",
+                  "pm.environment.set(\"rbTypeId\", room.room_type_id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "ROLLBACK 2: odanın bugünkü sezon fiyatını bul",
+          "request": {
+            "method": "GET",
             "header": [
               {
                 "key": "Accept",
@@ -2458,32 +2506,19 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{adminToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/admin/room-types",
+              "raw": "{{baseUrl}}/admin/seasonal-prices",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "admin",
-                "room-types"
+                "seasonal-prices"
               ]
             },
-            "description": "Bu oda tipine bilerek sezon fiyatı tanımlanmaz; check-out'ta tutar hesaplanamayacak.",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"type_name\": \"Fiyatsız Test {{runId}}\",\n  \"capacity\": 2,\n  \"base_price\": 999\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            "description": ""
           },
           "event": [
             {
@@ -2491,17 +2526,29 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-                  "pm.environment.set(\"rbTypeId\", pm.response.json().room_type_id);"
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const typeId = Number(pm.environment.get(\"rbTypeId\"));",
+                  "const today = pm.environment.get(\"today\");",
+                  "const season = pm.response.json().seasonal_prices.find(",
+                  "  (p) => p.room_type_id === typeId && p.valid_from <= today && today < p.valid_to",
+                  ");",
+                  "pm.test(\"Bugünü kapsayan sezon fiyatı var\", () => pm.expect(season).to.be.an(\"object\"));",
+                  "// Senaryo sonunda aynı değerlerle geri eklemek için saklanır.",
+                  "pm.environment.set(\"rbSeason\", JSON.stringify({",
+                  "  room_type_id: season.room_type_id, season_name: season.season_name,",
+                  "  valid_from: season.valid_from, valid_to: season.valid_to, nightly_rate: season.nightly_rate,",
+                  "}));",
+                  "pm.environment.set(\"rbSeasonId\", season.seasonal_price_id);",
+                  "pm.environment.set(\"rbNightlyRate\", season.nightly_rate);"
                 ]
               }
             }
           ]
         },
         {
-          "name": "ROLLBACK 2: test odası",
+          "name": "ROLLBACK 3: sezon fiyatını geçici olarak sil",
           "request": {
-            "method": "POST",
+            "method": "DELETE",
             "header": [
               {
                 "key": "Accept",
@@ -2510,57 +2557,35 @@
               {
                 "key": "Authorization",
                 "value": "Bearer {{adminToken}}"
-              },
-              {
-                "key": "Content-Type",
-                "value": "application/json"
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/admin/rooms",
+              "raw": "{{baseUrl}}/admin/seasonal-prices/{{rbSeasonId}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "admin",
-                "rooms"
+                "seasonal-prices",
+                "{{rbSeasonId}}"
               ]
             },
-            "description": "",
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"room_number\": \"T{{runId}}\",\n  \"room_type_id\": 0,\n  \"floor_number\": 9\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            }
+            "description": "Fiyat 9. adımda aynı değerlerle geri eklenir. Koleksiyon bu adımlar arasında durdurulursa veritabanını seed ile yeniden kurun."
           },
           "event": [
-            {
-              "listen": "prerequest",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.room_type_id = Number(pm.environment.get(\"rbTypeId\")); pm.request.body.raw = JSON.stringify(b);"
-                ]
-              }
-            },
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-                  "pm.environment.set(\"rbRoomId\", pm.response.json().room_id);"
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "ROLLBACK 3: bugünlük rezervasyon",
+          "name": "ROLLBACK 4: bugünlük rezervasyon",
           "request": {
             "method": "POST",
             "header": [
@@ -2620,7 +2645,7 @@
           ]
         },
         {
-          "name": "ROLLBACK 4: onay",
+          "name": "ROLLBACK 5: onay",
           "request": {
             "method": "POST",
             "header": [
@@ -2659,7 +2684,7 @@
           ]
         },
         {
-          "name": "ROLLBACK 5: check-in",
+          "name": "ROLLBACK 6: check-in",
           "request": {
             "method": "POST",
             "header": [
@@ -2698,7 +2723,7 @@
           ]
         },
         {
-          "name": "ROLLBACK 6: check-out başarısız",
+          "name": "ROLLBACK 7: check-out başarısız",
           "request": {
             "method": "POST",
             "header": [
@@ -2751,7 +2776,7 @@
           ]
         },
         {
-          "name": "ROLLBACK 7: hiçbir değişiklik kalıcı olmadı",
+          "name": "ROLLBACK 8: hiçbir değişiklik kalıcı olmadı",
           "request": {
             "method": "GET",
             "header": [
@@ -2793,7 +2818,7 @@
           ]
         },
         {
-          "name": "ROLLBACK 8: eksik sezon fiyatını ekle",
+          "name": "ROLLBACK 9: sezon fiyatını geri ekle",
           "request": {
             "method": "POST",
             "header": [
@@ -2823,7 +2848,7 @@
             "description": "",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"room_type_id\": 0,\n  \"season_name\": \"Test sezonu\",\n  \"valid_from\": \"{{yesterday}}\",\n  \"valid_to\": \"2035-01-01\",\n  \"nightly_rate\": 999\n}",
+              "raw": "{\n  \"room_type_id\": 0\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2837,7 +2862,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.room_type_id = Number(pm.environment.get(\"rbTypeId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "pm.request.body.raw = pm.environment.get(\"rbSeason\");"
                 ]
               }
             },
@@ -2846,14 +2871,15 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));"
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Aynı değerlerle geri eklendi\", () => pm.expect(pm.response.json().nightly_rate).to.eql(Number(pm.environment.get(\"rbNightlyRate\"))));"
                 ]
               }
             }
           ]
         },
         {
-          "name": "ROLLBACK 9: check-out artık başarılı",
+          "name": "ROLLBACK 10: check-out artık başarılı",
           "request": {
             "method": "POST",
             "header": [
@@ -2899,7 +2925,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"1 gece x 999 TL\", () => pm.expect(pm.response.json().total_amount).to.eql(999));"
+                  "pm.test(\"1 gecelik oda ücreti tahsil edildi\", () => pm.expect(pm.response.json().total_amount).to.eql(Number(pm.environment.get(\"rbNightlyRate\"))));"
                 ]
               }
             }
