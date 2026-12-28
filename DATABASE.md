@@ -208,16 +208,20 @@ en sondadır.
 | E-postayla misafir bulma | `uq_guests_email (email)` |
 | Oda numarasıyla oda bulma | `uq_rooms_room_number (room_number)` |
 
-Örnek ölçüm (MySQL 8.0, 20 tekrarın ortalaması):
+Ölçüm sonucu (MySQL 8.4, MySQL Workbench, 20 tekrarın ortalaması):
 
-| Sorgu | İndekssiz (ms) | İndeksli (ms) | Kat |
+| Sorgu | İndekssiz (ms) | İndeksli (ms) | Kaç kat hızlı |
 |---|---|---|---|
-| Odanın tarih çakışması | 41,08 | 0,096 | ~430 |
-| Günün girişleri | 33,50 | 0,016 | ~2.100 |
-| E-postayla misafir bulma | 28,34 | 0,010 | ~2.800 |
-| Oda numarasıyla oda bulma | 5,57 | 0,009 | ~620 |
+| Odanın tarih çakışması | 163,930 | 0,093 | ~1.760 |
+| Günün girişleri | 136,028 | 0,016 | ~8.500 |
+| E-postayla misafir bulma | 118,826 | 0,015 | ~7.900 |
+| Oda numarasıyla oda bulma | 16,734 | 0,009 | ~1.860 |
+
+![İndeks ölçüm sonucu](docs/img/indeks_sonuc.png)
 
 `EXPLAIN` çıktısında indekssiz sorgular `type = ALL` ile tüm tabloyu tarar (yaklaşık
 300.000 satır). İndeksli çakışma sorgusu `range` ile yaklaşık 450 satır, e-posta
 araması ise `const` ile tek satır okur. Süreler donanıma göre değişir; oranlar
 benzer kalır.
+
+![Çakışma sorgusunun EXPLAIN çıktısı](docs/img/indeks_explain.png)
