@@ -26,6 +26,10 @@ Komut satırından çalıştırmak için (Node.js gerekir):
 npx newman run postman/KiyiOtel.postman_collection.json
 ```
 
+Ortam seçilmeden (Environment: none) yapılan çalıştırmanın sonucu: 112 kontrolün tamamı başarılı.
+
+![Postman çalıştırma sonucu](img/postman_sonuc.png)
+
 ### Senaryolar
 
 | Kod | Senaryo | Rol | İstek | Beklenen sonuç |
