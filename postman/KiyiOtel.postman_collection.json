@@ -43,21 +43,21 @@
                   "const addDays = (days) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + days); return iso(d); };",
                   "const runId = String(Math.floor(10000 + Math.random() * 89999));",
                   "const offset = 60 + Math.floor(Math.random() * 1500);  // gelecekte rastgele bir dönem",
-                  "pm.environment.set(\"runId\", runId);",
-                  "pm.environment.set(\"today\", addDays(0));",
-                  "pm.environment.set(\"tomorrow\", addDays(1));",
-                  "pm.environment.set(\"yesterday\", addDays(-1));",
-                  "pm.environment.set(\"futureIn\", addDays(offset));",
-                  "pm.environment.set(\"futureOut\", addDays(offset + 3));",
-                  "pm.environment.set(\"futureMid\", addDays(offset + 1));",
-                  "pm.environment.set(\"futureMidOut\", addDays(offset + 2));",
-                  "pm.environment.set(\"conflictIn\", addDays(offset + 10));",
-                  "pm.environment.set(\"conflictOut\", addDays(offset + 13));",
-                  "pm.environment.set(\"conflictOverlapIn\", addDays(offset + 11));",
-                  "pm.environment.set(\"conflictOverlapOut\", addDays(offset + 12));",
-                  "pm.environment.set(\"newGuestEmail\", `test.${runId}@example.com`);",
-                  "pm.environment.set(\"walkInEmail\", `walkin.${runId}@example.com`);",
-                  "pm.environment.set(\"rollbackEmail\", `rollback.${runId}@example.com`);"
+                  "pm.collectionVariables.set(\"runId\", runId);",
+                  "pm.collectionVariables.set(\"today\", addDays(0));",
+                  "pm.collectionVariables.set(\"tomorrow\", addDays(1));",
+                  "pm.collectionVariables.set(\"yesterday\", addDays(-1));",
+                  "pm.collectionVariables.set(\"futureIn\", addDays(offset));",
+                  "pm.collectionVariables.set(\"futureOut\", addDays(offset + 3));",
+                  "pm.collectionVariables.set(\"futureMid\", addDays(offset + 1));",
+                  "pm.collectionVariables.set(\"futureMidOut\", addDays(offset + 2));",
+                  "pm.collectionVariables.set(\"conflictIn\", addDays(offset + 10));",
+                  "pm.collectionVariables.set(\"conflictOut\", addDays(offset + 13));",
+                  "pm.collectionVariables.set(\"conflictOverlapIn\", addDays(offset + 11));",
+                  "pm.collectionVariables.set(\"conflictOverlapOut\", addDays(offset + 12));",
+                  "pm.collectionVariables.set(\"newGuestEmail\", `test.${runId}@example.com`);",
+                  "pm.collectionVariables.set(\"walkInEmail\", `walkin.${runId}@example.com`);",
+                  "pm.collectionVariables.set(\"rollbackEmail\", `rollback.${runId}@example.com`);"
                 ]
               }
             },
@@ -117,9 +117,9 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const body = pm.response.json();",
                   "pm.test(\"Token döndü\", () => pm.expect(body.access_token).to.be.a(\"string\").and.not.empty);",
-                  "pm.environment.set(\"guestToken\", body.access_token);",
+                  "pm.collectionVariables.set(\"guestToken\", body.access_token);",
                   "pm.test(\"Rol misafir\", () => pm.expect(body.user.role).to.eql(\"guest\"));",
-                  "pm.environment.set(\"guestId\", body.user.guest.guest_id);"
+                  "pm.collectionVariables.set(\"guestId\", body.user.guest.guest_id);"
                 ]
               }
             }
@@ -169,7 +169,7 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const body = pm.response.json();",
                   "pm.test(\"Token döndü\", () => pm.expect(body.access_token).to.be.a(\"string\").and.not.empty);",
-                  "pm.environment.set(\"receptionToken\", body.access_token);",
+                  "pm.collectionVariables.set(\"receptionToken\", body.access_token);",
                   "pm.test(\"Rol resepsiyon\", () => pm.expect(body.user.role).to.eql(\"receptionist\"));"
                 ]
               }
@@ -220,7 +220,7 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const body = pm.response.json();",
                   "pm.test(\"Token döndü\", () => pm.expect(body.access_token).to.be.a(\"string\").and.not.empty);",
-                  "pm.environment.set(\"adminToken\", body.access_token);",
+                  "pm.collectionVariables.set(\"adminToken\", body.access_token);",
                   "pm.test(\"Rol yönetici\", () => pm.expect(body.user.role).to.eql(\"admin\"));"
                 ]
               }
@@ -396,9 +396,9 @@
                   "});",
                   "const forTwo = rooms.find((r) => r.capacity >= 2);",
                   "const single = rooms.find((r) => r.capacity === 1);",
-                  "pm.environment.set(\"guestRoomId\", forTwo.room_id);",
-                  "pm.environment.set(\"conflictRoomId\", forTwo.room_id);",
-                  "if (single) pm.environment.set(\"singleRoomId\", single.room_id);"
+                  "pm.collectionVariables.set(\"guestRoomId\", forTwo.room_id);",
+                  "pm.collectionVariables.set(\"conflictRoomId\", forTwo.room_id);",
+                  "if (single) pm.collectionVariables.set(\"singleRoomId\", single.room_id);"
                 ]
               }
             }
@@ -548,7 +548,7 @@
                   "const body = pm.response.json();",
                   "pm.test(\"Misafir rolüyle hesap açıldı\", () => pm.expect(body.user.role).to.eql(\"guest\"));",
                   "pm.test(\"Şifre hash'i yanıtta yok\", () => pm.expect(body.user.password_hash).to.be.undefined);",
-                  "pm.environment.set(\"newGuestToken\", body.access_token);"
+                  "pm.collectionVariables.set(\"newGuestToken\", body.access_token);"
                 ]
               }
             }
@@ -634,7 +634,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"E-posta doğru\", () => pm.expect(pm.response.json().email).to.eql(pm.environment.get(\"newGuestEmail\")));"
+                  "pm.test(\"E-posta doğru\", () => pm.expect(pm.response.json().email).to.eql(pm.collectionVariables.get(\"newGuestEmail\")));"
                 ]
               }
             }
@@ -684,7 +684,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.environment.get(\"guestRoomId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.collectionVariables.get(\"guestRoomId\")); pm.request.body.raw = JSON.stringify(b);"
                 ]
               }
             },
@@ -697,7 +697,7 @@
                   "const body = pm.response.json();",
                   "pm.test(\"Durum onay bekliyor\", () => pm.expect(body.status).to.eql(\"pending\"));",
                   "pm.test(\"Kişi sayısı kaydedildi\", () => pm.expect(body.guest_count).to.eql(2));",
-                  "pm.environment.set(\"cancelReservationId\", body.reservation_id);"
+                  "pm.collectionVariables.set(\"cancelReservationId\", body.reservation_id);"
                 ]
               }
             }
@@ -737,7 +737,7 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const ids = pm.response.json().reservations.map((r) => r.reservation_id);",
-                  "pm.test(\"Yeni rezervasyon listede\", () => pm.expect(ids).to.include(pm.environment.get(\"cancelReservationId\")));"
+                  "pm.test(\"Yeni rezervasyon listede\", () => pm.expect(ids).to.include(pm.collectionVariables.get(\"cancelReservationId\")));"
                 ]
               }
             }
@@ -827,7 +827,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.environment.get(\"guestRoomId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.collectionVariables.get(\"guestRoomId\")); pm.request.body.raw = JSON.stringify(b);"
                 ]
               }
             },
@@ -837,7 +837,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-                  "pm.environment.set(\"guestReservationId\", pm.response.json().reservation_id);"
+                  "pm.collectionVariables.set(\"guestReservationId\", pm.response.json().reservation_id);"
                 ]
               }
             }
@@ -1137,7 +1137,7 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const rooms = pm.response.json().rooms;",
                   "pm.test(\"Bugün boş oda var\", () => pm.expect(rooms.length).to.be.above(0));",
-                  "pm.environment.set(\"walkInRoomId\", rooms[0].room_id);"
+                  "pm.collectionVariables.set(\"walkInRoomId\", rooms[0].room_id);"
                 ]
               }
             }
@@ -1187,7 +1187,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.environment.get(\"walkInRoomId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.collectionVariables.get(\"walkInRoomId\")); pm.request.body.raw = JSON.stringify(b);"
                 ]
               }
             },
@@ -1197,7 +1197,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-                  "pm.environment.set(\"walkInReservationId\", pm.response.json().reservation_id);"
+                  "pm.collectionVariables.set(\"walkInReservationId\", pm.response.json().reservation_id);"
                 ]
               }
             }
@@ -1280,7 +1280,7 @@
                   "pm.test(\"Durum checked_in\", () => pm.expect(body.status).to.eql(\"checked_in\"));",
                   "pm.test(\"Tetikleyici konaklama kaydı açtı\", () => pm.expect(body.stay.status).to.eql(\"active\"));",
                   "pm.test(\"Giriş saati kaydedildi\", () => pm.expect(body.stay.actual_check_in).to.include(\"T\"));",
-                  "pm.environment.set(\"walkInStayId\", body.stay.stay_id);"
+                  "pm.collectionVariables.set(\"walkInStayId\", body.stay.stay_id);"
                 ]
               }
             }
@@ -1319,7 +1319,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const id = Number(pm.environment.get(\"walkInRoomId\"));",
+                  "const id = Number(pm.collectionVariables.get(\"walkInRoomId\"));",
                   "const room = pm.response.json().rooms.find((r) => r.room_id === id);",
                   "pm.test(\"Oda occupied\", () => pm.expect(room.room_status).to.eql(\"occupied\"));"
                 ]
@@ -1359,7 +1359,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.environment.set(\"serviceId\", pm.response.json().extra_services[0].service_id);"
+                  "pm.collectionVariables.set(\"serviceId\", pm.response.json().extra_services[0].service_id);"
                 ]
               }
             }
@@ -1411,7 +1411,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.service_id = Number(pm.environment.get(\"serviceId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "const b = JSON.parse(pm.request.body.raw); b.service_id = Number(pm.collectionVariables.get(\"serviceId\")); pm.request.body.raw = JSON.stringify(b);"
                 ]
               }
             },
@@ -1465,7 +1465,7 @@
                   "  const services = stay.services.reduce((s, i) => s + i.line_total, 0);",
                   "  pm.expect(stay.current_total).to.be.above(services);",
                   "});",
-                  "pm.environment.set(\"walkInTotal\", stay.current_total);"
+                  "pm.collectionVariables.set(\"walkInTotal\", stay.current_total);"
                 ]
               }
             }
@@ -1572,7 +1572,7 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const body = pm.response.json();",
                   "pm.test(\"Rezervasyon tamamlandı\", () => pm.expect(body.status).to.eql(\"completed\"));",
-                  "pm.test(\"Ödeme tutarı = hesap\", () => pm.expect(body.payment.amount).to.eql(Number(pm.environment.get(\"walkInTotal\"))));",
+                  "pm.test(\"Ödeme tutarı = hesap\", () => pm.expect(body.payment.amount).to.eql(Number(pm.collectionVariables.get(\"walkInTotal\"))));",
                   "pm.test(\"Ödeme kartla alındı\", () => pm.expect(body.payment.payment_method).to.eql(\"card\"));",
                   "pm.test(\"Çıkış saati kaydedildi\", () => pm.expect(body.stay.actual_check_out).to.be.a(\"string\"));"
                 ]
@@ -1619,10 +1619,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const roomId = Number(pm.environment.get(\"walkInRoomId\"));",
+                  "const roomId = Number(pm.collectionVariables.get(\"walkInRoomId\"));",
                   "const record = pm.response.json().cleaning_records.find((r) => r.room_id === roomId);",
                   "pm.test(\"Tetikleyici temizlik kaydı açtı\", () => pm.expect(record).to.be.an(\"object\"));",
-                  "pm.environment.set(\"cleaningId\", record.cleaning_record_id);"
+                  "pm.collectionVariables.set(\"cleaningId\", record.cleaning_record_id);"
                 ]
               }
             }
@@ -1840,7 +1840,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-                  "pm.environment.set(\"newServiceId\", pm.response.json().service_id);"
+                  "pm.collectionVariables.set(\"newServiceId\", pm.response.json().service_id);"
                 ]
               }
             }
@@ -2254,7 +2254,7 @@
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const logs = pm.response.json().logs;",
-                  "pm.test(\"Bu çalıştırmadaki ödeme loglandı\", () => pm.expect(logs[0].details.amount).to.eql(Number(pm.environment.get(\"walkInTotal\"))));"
+                  "pm.test(\"Bu çalıştırmadaki ödeme loglandı\", () => pm.expect(logs[0].details.amount).to.eql(Number(pm.collectionVariables.get(\"walkInTotal\"))));"
                 ]
               }
             }
@@ -2310,7 +2310,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.environment.get(\"conflictRoomId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.collectionVariables.get(\"conflictRoomId\")); pm.request.body.raw = JSON.stringify(b);"
                 ]
               }
             },
@@ -2369,7 +2369,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.environment.get(\"conflictRoomId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.collectionVariables.get(\"conflictRoomId\")); pm.request.body.raw = JSON.stringify(b);"
                 ]
               }
             },
@@ -2429,8 +2429,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "if (!pm.environment.get(\"singleRoomId\")) { console.log(\"Tek kişilik boş oda bulunamadı\"); }",
-                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.environment.get(\"singleRoomId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "if (!pm.collectionVariables.get(\"singleRoomId\")) { console.log(\"Tek kişilik boş oda bulunamadı\"); }",
+                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.collectionVariables.get(\"singleRoomId\")); pm.request.body.raw = JSON.stringify(b);"
                 ]
               }
             },
@@ -2487,8 +2487,8 @@
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
                   "const room = pm.response.json().rooms[0];",
                   "pm.test(\"Bugün boş oda var\", () => pm.expect(room).to.be.an(\"object\"));",
-                  "pm.environment.set(\"rbRoomId\", room.room_id);",
-                  "pm.environment.set(\"rbTypeId\", room.room_type_id);"
+                  "pm.collectionVariables.set(\"rbRoomId\", room.room_id);",
+                  "pm.collectionVariables.set(\"rbTypeId\", room.room_type_id);"
                 ]
               }
             }
@@ -2527,19 +2527,19 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const typeId = Number(pm.environment.get(\"rbTypeId\"));",
-                  "const today = pm.environment.get(\"today\");",
+                  "const typeId = Number(pm.collectionVariables.get(\"rbTypeId\"));",
+                  "const today = pm.collectionVariables.get(\"today\");",
                   "const season = pm.response.json().seasonal_prices.find(",
                   "  (p) => p.room_type_id === typeId && p.valid_from <= today && today < p.valid_to",
                   ");",
                   "pm.test(\"Bugünü kapsayan sezon fiyatı var\", () => pm.expect(season).to.be.an(\"object\"));",
                   "// Senaryo sonunda aynı değerlerle geri eklemek için saklanır.",
-                  "pm.environment.set(\"rbSeason\", JSON.stringify({",
+                  "pm.collectionVariables.set(\"rbSeason\", JSON.stringify({",
                   "  room_type_id: season.room_type_id, season_name: season.season_name,",
                   "  valid_from: season.valid_from, valid_to: season.valid_to, nightly_rate: season.nightly_rate,",
                   "}));",
-                  "pm.environment.set(\"rbSeasonId\", season.seasonal_price_id);",
-                  "pm.environment.set(\"rbNightlyRate\", season.nightly_rate);"
+                  "pm.collectionVariables.set(\"rbSeasonId\", season.seasonal_price_id);",
+                  "pm.collectionVariables.set(\"rbNightlyRate\", season.nightly_rate);"
                 ]
               }
             }
@@ -2628,7 +2628,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.environment.get(\"rbRoomId\")); pm.request.body.raw = JSON.stringify(b);"
+                  "const b = JSON.parse(pm.request.body.raw); b.room_id = Number(pm.collectionVariables.get(\"rbRoomId\")); pm.request.body.raw = JSON.stringify(b);"
                 ]
               }
             },
@@ -2638,7 +2638,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-                  "pm.environment.set(\"rbReservationId\", pm.response.json().reservation_id);"
+                  "pm.collectionVariables.set(\"rbReservationId\", pm.response.json().reservation_id);"
                 ]
               }
             }
@@ -2862,7 +2862,7 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.request.body.raw = pm.environment.get(\"rbSeason\");"
+                  "pm.request.body.raw = pm.collectionVariables.get(\"rbSeason\");"
                 ]
               }
             },
@@ -2872,7 +2872,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
-                  "pm.test(\"Aynı değerlerle geri eklendi\", () => pm.expect(pm.response.json().nightly_rate).to.eql(Number(pm.environment.get(\"rbNightlyRate\"))));"
+                  "pm.test(\"Aynı değerlerle geri eklendi\", () => pm.expect(pm.response.json().nightly_rate).to.eql(Number(pm.collectionVariables.get(\"rbNightlyRate\"))));"
                 ]
               }
             }
@@ -2925,13 +2925,50 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"1 gecelik oda ücreti tahsil edildi\", () => pm.expect(pm.response.json().total_amount).to.eql(Number(pm.environment.get(\"rbNightlyRate\"))));"
+                  "pm.test(\"1 gecelik oda ücreti tahsil edildi\", () => pm.expect(pm.response.json().total_amount).to.eql(Number(pm.collectionVariables.get(\"rbNightlyRate\"))));"
                 ]
               }
             }
           ]
         }
       ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000/api",
+      "type": "string"
+    },
+    {
+      "key": "guestEmail",
+      "value": "misafir01@example.com",
+      "type": "string"
+    },
+    {
+      "key": "guestPassword",
+      "value": "Misafir123!",
+      "type": "string"
+    },
+    {
+      "key": "receptionEmail",
+      "value": "resepsiyon@otel.com",
+      "type": "string"
+    },
+    {
+      "key": "receptionPassword",
+      "value": "Resepsiyon123!",
+      "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@otel.com",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin123!",
+      "type": "string"
     }
   ]
 }

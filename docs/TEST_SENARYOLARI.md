@@ -9,22 +9,21 @@ Proje iki katmanda test edilir:
 
 Dosyalar `postman/` klasöründedir:
 
-- `KiyiOtel.postman_collection.json`: 6 klasör, 61 istek, 112 kontrol
-- `KiyiOtel.postman_environment.json`: adres ve seed verisindeki demo hesaplar
+- `KiyiOtel.postman_collection.json`: 6 klasör, 61 istek, 112 kontrol. Adres ve demo hesaplar koleksiyon değişkeni olarak içindedir; tek başına çalışır.
+- `KiyiOtel.postman_environment.json`: isteğe bağlı; adresi değiştirmek isteyenler için aynı değerleri içerir.
 
 ### Çalıştırma
 
 1. Veritabanını kurun (`sql/01_schema.sql`, `02_routines.sql`, `03_seed.sql`) ve uygulamayı başlatın: `python main.py`.
-2. Postman'de **Import** ile iki dosyayı da içe aktarın.
-3. Sağ üstteki ortam listesinden **Kıyı Otel - Yerel** ortamını seçin.
-4. Koleksiyonun yanındaki **...** menüsünden **Run collection** deyin ve **Run Kıyı Otel API** ile çalıştırın.
+2. Postman'de **Import** ile `KiyiOtel.postman_collection.json` dosyasını içe aktarın. Ortam (environment) seçmek gerekmez.
+3. Koleksiyonun yanındaki **...** menüsünden **Run collection** deyin ve **Run Kıyı Otel API** ile çalıştırın.
 
 Klasörler sırayla çalışmalıdır; sonraki istekler öncekilerin oluşturduğu kayıtları kullanır. Her çalıştırma rastgele tarih ve e-postalarla kendi verisini üretir, bu yüzden veritabanını sıfırlamadan tekrar çalıştırılabilir.
 
 Komut satırından çalıştırmak için (Node.js gerekir):
 
 ```
-npx newman run postman/KiyiOtel.postman_collection.json -e postman/KiyiOtel.postman_environment.json
+npx newman run postman/KiyiOtel.postman_collection.json
 ```
 
 ### Senaryolar
