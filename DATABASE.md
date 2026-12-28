@@ -3,9 +3,7 @@
 Veritabanı katmanı MySQL 8.0 ve InnoDB için hazırlanmıştır. Tarih aralıkları
 `[giriş, çıkış)` olarak yorumlanır: bir misafirin çıkış günü aynı odada yeni bir
 rezervasyonun giriş günü olabilir. Tablolar 3NF'e uygun olacak şekilde
-normalleştirilmiştir; konaklama hizmetinin birim fiyatı, hizmet fiyatı daha sonra
-değişse bile fatura geçmişini korumak için `stay_services.unit_price` alanında
-işlem anında saklanır.
+normalleştirilmiştir (ayrıntı: [Normalizasyon (3NF)](#normalizasyon-3nf)).
 
 ## Dosyalar
 
@@ -118,6 +116,12 @@ uygulamanın yetkilendirilmiş resepsiyon akışından rezervasyon durumunun
 hesabını isteğe bağlı olarak bir `guest` kaydına ve personel hesabını `staff`
 kaydına bağlar. `operation_logs` denetim geçmişini tutar.
 
+Tüm sütunları ve anahtarlarıyla ER diyagramı:
+
+![ER diyagramı](docs/img/er_diyagrami.png)
+
+Aşağıdaki Mermaid diyagramı aynı ilişkileri GitHub üzerinde gösterir:
+
 ```mermaid
 erDiagram
     ROOM_TYPES ||--o{ ROOMS : classifies
@@ -132,11 +136,61 @@ erDiagram
     EXTRA_SERVICES ||--o{ STAY_SERVICES : selected_as
     STAYS ||--o{ PAYMENTS : paid_by
     STAFF o|--o{ STAYS : checks_in_or_out
+    STAFF o|--o{ STAY_SERVICES : adds
     ROOMS ||--o{ CLEANING_RECORDS : cleaned
     RESERVATIONS o|--o{ CLEANING_RECORDS : checkout_cleaning
     STAFF o|--o{ CLEANING_RECORDS : performs
     USERS o|--o{ OPERATION_LOGS : acts
 ```
+
+## Normalizasyon (3NF)
+
+**1NF (atomik değerler, tekrar eden grup yok).** Her sütun tek bir değer tutar.
+Bir konaklamada alınan ek hizmetler virgülle ayrılmış bir sütunda değil, her biri
+ayrı satır olarak `stay_services` tablosunda; ödemeler de `payments` tablosunda
+ayrı satırlardır. Her tablonun birincil anahtarı vardır.
+
+**2NF (kısmi bağımlılık yok).** Bütün tabloların birincil anahtarı tek sütunlu
+(`..._id`) olduğu için bir sütunun anahtarın yalnızca bir parçasına bağlı olması
+mümkün değildir. Doğal aday anahtarlar da tek sütunludur ve `UNIQUE` ile korunur:
+`room_types.type_name`, `rooms.room_number`, `guests.email`,
+`guests.identity_number`, `users.email`, `extra_services.service_name`.
+`stay_services` tablosunda `(stay_id, service_id)` bir anahtar değildir, çünkü aynı
+hizmet aynı konaklamaya farklı zamanlarda birden fazla kez eklenebilir; her satır
+kendi `stay_service_id` anahtarıyla bir satış kalemidir.
+
+**3NF (geçişli bağımlılık yok).** Anahtar olmayan hiçbir sütun, anahtar olmayan
+başka bir sütun üzerinden anahtara bağlı değildir. Bunu sağlayan ayrımlar:
+
+| Ayrılmasaydı oluşacak bağımlılık | Çözüm |
+|---|---|
+| `rooms`: oda tipi → kapasite, taban fiyat | Kapasite ve fiyat `room_types` tablosunda; oda yalnızca `room_type_id` tutar. |
+| `rooms`: oda tipi + tarih → gecelik fiyat | Sezon fiyatları ayrı `seasonal_prices` tablosunda. |
+| `reservations`: misafir → ad, soyad, telefon, e-posta | Misafir bilgisi `guests` tablosunda; rezervasyon yalnızca `guest_id` tutar. |
+| `stay_services`: hizmet → hizmet adı, açıklama | Hizmet bilgisi `extra_services` tablosunda; kalem yalnızca `service_id` tutar. |
+| `stays`: rezervasyon → oda, misafir, planlanan tarihler | Bunlar `reservations` tablosunda; konaklama `reservation_id` ile bağlanır. |
+| `users`: personel → ad, soyad, görev | Personel bilgisi `staff` tablosunda; giriş bilgisi `users` tablosunda. |
+
+**Bilinçli tercihler.** Aşağıdaki sütunlar ilk bakışta tekrar gibi görünebilir;
+3NF'i bozmazlar ya da kontrollü olarak tutulurlar:
+
+- `stay_services.unit_price`: hizmetin satış anındaki fiyatıdır. `extra_services`
+  tablosundaki fiyat sonradan değişse de geçmiş faturalar değişmemelidir. Bu fiyat
+  `service_id`'ye değil satış kalemine (`stay_service_id`) bağlıdır, bu yüzden
+  geçişli bağımlılık değildir.
+- `stays.total_amount` ve `payments.amount`: konaklama toplamı türetilebilir bir
+  değerdir, ancak fatura kesildiği andaki tutar olarak saklanır. Değer elle
+  yazılmaz; `sp_calculate_stay_total` ile hesaplanır ve `sp_check_out` içinde,
+  aynı transaction'da kaydedilir.
+- `guests.email` ve `users.email`: misafir kaydı hesap olmadan da var olabilir
+  (resepsiyonda açılan misafir), personel hesabının ise misafir kaydı yoktur. İki
+  sütun kendi tablosunda aday anahtardır. Misafir kayıt olurken aynı e-postalı
+  misafir kaydı varsa yenisi açılmaz, hesap o kayda bağlanır.
+- `rooms.floor_number`: örnek veride oda numarasının ilk hanesine eşittir ama bu
+  genel bir kural değildir. `room_number` zaten aday anahtar olduğu için
+  `room_number → floor_number` bağımlılığı 3NF'e aykırı değildir.
+- `operation_logs.details` (JSON): kaydın değişiklik anındaki görüntüsüdür; sorgu
+  ve ilişki kurmak için değil, denetim geçmişi için tutulur.
 
 ## İndeks karşılaştırması
 
